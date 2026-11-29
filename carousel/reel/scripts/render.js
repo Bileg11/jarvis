@@ -188,13 +188,17 @@ function main() {
   );
 
   // Three.js-д GPU backend хэрэгтэй. CI (Linux) дээр swangle, macOS дээр angle.
-  const gl = arg('--gl', process.env.REMOTION_GL || (process.platform === 'darwin' ? 'angle' : 'swangle'));
+  // Three.js-д GPU backend: macOS болон Windows дээр angle, Linux CI дээр swangle.
+  const defaultGl = process.platform === 'linux' ? 'swangle' : 'angle';
+  const gl = arg('--gl', process.env.REMOTION_GL || defaultGl);
   const concurrency = arg('--concurrency', process.env.REMOTION_CONCURRENCY || '1');
 
   // npx-ийн оронд локал binary-г шууд дуудна (найдвартай, хурдан).
-  const localBin = path.join(REEL, 'node_modules', '.bin', 'remotion');
+  // Windows дээр нэр нь remotion.cmd бөгөөд .cmd файлыг ажиллуулахад shell хэрэгтэй.
+  const isWin = process.platform === 'win32';
+  const localBin = path.join(REEL, 'node_modules', '.bin', isWin ? 'remotion.cmd' : 'remotion');
   const useLocal = fs.existsSync(localBin);
-  const cmd = useLocal ? localBin : 'npx';
+  const cmd = useLocal ? localBin : isWin ? 'npx.cmd' : 'npx';
   // --still: ганц кадрыг PNG болгож урьдчилан харна (хуучин Mac дээр ч ажиллана)
   const stillAt = stillFrame ?? Math.round(frames * 0.35);
   const stillFile = path.join(outDir, `preview-${stillAt}.png`);
@@ -276,7 +280,13 @@ function main() {
 
   const r = skipRender
     ? { status: 0 }
-    : spawnSync(cmd, args, { cwd: REEL, stdio: 'inherit', env: process.env });
+    : spawnSync(cmd, args, {
+        cwd: REEL,
+        stdio: 'inherit',
+        env: process.env,
+        // Windows дээр .cmd файлыг ажиллуулахад shell заавал хэрэгтэй (Node 20+)
+        shell: isWin,
+      });
   fs.rmSync(propsFile, { force: true });
 
   if (still) {

@@ -96,6 +96,22 @@ KHAN AI-аас дахин ашигласан хэсгүүд: `src/browser.js` (�
 
 Рендер нь Three.js тул GPU backend хэрэгтэй: Linux дээр `swangle`, macOS дээр `angle` (`REMOTION_GL`-ээр солино).
 
+### Windows дээр
+
+Windows дээр Remotion шууд MP4 гаргана, ямар ч тойруу зам хэрэггүй. Шаардлагатай зүйлс:
+
+```
+winget install --id Git.Git -e
+winget install --id OpenJS.NodeJS.LTS -e
+winget install --id Gyan.FFmpeg -e
+```
+
+Суулгасны дараа **PowerShell-ээ хаагаад дахин нээнэ**, эс бөгөөс PATH шинэчлэгдэхгүй.
+
+Chrome аль хэдийн суусан байх ёстой. Байхгүй бол `winget install --id Google.Chrome -e`.
+
+ffmpeg нь зөвхөн `lfs/verify.js`-ийн видео шалгалтад хэрэгтэй. Рендерт шаардлагагүй.
+
 ### 2015 MacBook дээр (macOS 12)
 
 Remotion-ийн дотоод MP4 кодлогч **macOS 15 (Sequoia)** шаарддаг. Гэхдээ энэ Mac дээр ч
