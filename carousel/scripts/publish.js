@@ -20,6 +20,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import url from 'node:url';
 
+import '../src/env.js';
+
 const __dirname = path.dirname(url.fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 

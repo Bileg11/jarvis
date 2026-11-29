@@ -145,11 +145,17 @@ assets/fonts/
 
 ## 6. Gemini-ээр агуулга үүсгэх
 
+Түлхүүрээ `.env` файлд бичнэ (нэг удаа), эсвэл `export`-оор түр өгнө.
+
 ```bash
-export GEMINI_API_KEY="..."          # https://aistudio.google.com/apikey (free tier)
+cp .env.example .env                  # дараа нь .env дотор GEMINI_API_KEY=... гэж бөглөнө
 npm run generate                      # сэдвийг өдрөөр автоматаар сонгоно
 node scripts/generate.js --topic "AI-аар CV бичих"
 ```
+
+`.env` файлыг `src/env.js` автоматаар уншина (гадны сан хэрэггүй). `.gitignore`-д
+орсон тул repo руу хэзээ ч орохгүй. Шууд `export` хийсэн утга `.env`-ээс **давуу**
+хүчинтэй, GitHub Actions дээрх secrets мөн адил.
 
 Gemini-ийн буцаасан JSON-г бүтцээр нь шалгаж, зургийн замыг `assets/img/` доторх
 бодит файлаар хязгаарлаж, урт зураасыг цэвэрлэж `post.json` руу бичнэ.
@@ -242,6 +248,7 @@ Actions > "Auto post carousel" > "Run workflow". Сэдэв, theme сонгон�
 src/
   render.js            post.json -> PNG (autofit, зураг ачаалалт, шалгалт)
   browser.js           Chrome хайгч (macOS / Linux / CI)
+  env.js               .env -> process.env (гадны сангүй, байгаа утгыг дарахгүй)
   text.js              noEmDash, sanitizeDeep, {{тодруулга}}
   templates/
     base.css           дизайн систем (өнгө, фонт, 6 template-ийн загвар)

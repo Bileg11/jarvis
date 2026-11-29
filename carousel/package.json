@@ -1,8 +1,8 @@
 {
-  "name": "aioffice-carousel-factory",
+  "name": "khan-ai-carousel-factory",
   "version": "1.0.0",
   "private": true,
-  "description": "0 MNT cost auto carousel generator + publisher for @aioffice.mn (Instagram + Facebook)",
+  "description": "0 MNT cost auto carousel generator + publisher for @khan.ai (Instagram + Facebook)",
   "type": "module",
   "engines": { "node": ">=18" },
   "scripts": {

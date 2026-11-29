@@ -12,6 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import url from 'node:url';
 
+import '../src/env.js';
 import { sanitizeDeep, hasLongDash } from '../src/text.js';
 import { TEMPLATE_NAMES } from '../src/templates/index.js';
 
