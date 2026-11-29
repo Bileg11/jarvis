@@ -205,40 +205,42 @@ hosting шаардлагагүй. Instagram нь нээлттэй URL шаард
 
 ## 8. GitHub Actions (автомат горим)
 
-`.github/workflows/auto-post.yml`:
+Энэ төсөл нь `Bileg11/jarvis` repo-гийн `carousel/` дэд хавтаст байрладаг.
+Workflow нь **`.github/workflows/khan-carousel.yml`** (repo-гийн үндэс дээр,
+`working-directory: carousel`):
 
 1. Gemini-ээр `post.json` үүсгэх
 2. PNG рендерлэх
 3. Artifact болгон хадгалах
 4. Meta Graph API-аар Instagram carousel + Facebook Page пост нийтлэх
 
-### Repo үүсгэж push хийх
+### Secrets аль хэдийн тохируулагдсан
 
-```bash
-git remote add origin https://github.com/<хэрэглэгч>/<repo>.git
-git push -u origin main
-```
-
-### Secrets нэмэх
-
-**Settings > Secrets and variables > Actions > Secrets**:
+`Bileg11/jarvis` дээр дараах secrets бэлэн байгаа тул **дахин нэмэх шаардлагагүй**:
 
 ```
 GEMINI_API_KEY
-FB_PAGE_TOKEN_AI_OFFICE
-FACEBOOK_PAGE_ID
-INSTAGRAM_BUSINESS_ID
+FB_PAGE_TOKEN_AI_OFFICE      -> META_ACCESS_TOKEN болж дамжина
+FACEBOOK_PAGE_ID             -> FB_PAGE_ID
+INSTAGRAM_BUSINESS_ID        -> IG_USER_ID
 ```
 
-Эдгээрийн утгыг `Bileg11/jarvis` repo-оос хуулж болно, ижил Page, ижил token.
-
-> Repo **хувийн (private) байж болно**. Hosting хэрэггүй болсон тул
-> `raw.githubusercontent.com` ашиглахаа больсон.
+> **GitHub Secrets-ийн утгыг буцааж унших БОЛОМЖГҮЙ.** Нэг хадгалсны дараа
+> GitHub хэнд ч (эзэнд нь ч) утгыг нь харуулдаггүй, зөвхөн дарж бичиж болно.
+> Тиймээс "өөр repo-оос хуулж авах" гэж оролдох нь утгагүй. Шинэ repo-д
+> хэрэглэх бол Meta / Google Studio-оос **шинээр үүсгэж** авна.
 
 ### Гараар ажиллуулах
 
-Actions > "Auto post carousel" > "Run workflow". Сэдэв, theme сонгоно.
+Actions > **"KHAN AI - carousel post"** > "Run workflow". Сэдэв, theme сонгоно.
 `publish` = `false` бол зөвхөн зураг үүсгээд **нийтлэхгүй**, artifact-аас татаж харна.
+Эхний удаад заавал `publish = false`-оор турш.
+
+### Хуваарь
+
+`khan-carousel.yml` доторх `# schedule:` хоёр мөр **зориуд тайлбар болгосон**
+(унтраалттай). Гараар 1-2 удаа амжилттай туршсаны дараа тайлбарыг авч хаявал
+өдөр бүр 02:00 UTC (Улаанбаатарын цагаар 10:00) автоматаар постлоно.
 
 ---
 
