@@ -1,0 +1,235 @@
+/* ==========================================================================
+   LFS Shanghai carousel design system
+   Canvas: 1080 x 1350
+   Өнгө: Navy #0E2A78 дэвсгэр, Gold #D4A640 гарчиг/тоо, Ivory #FAF7F0 бие текст.
+   Нэг постод 3-аас дээш өнгө ХЭРЭГЛЭХГҮЙ (брэндийн дүрэм).
+   Дизайнд emoji ХЭРЭГЛЭХГҮЙ.
+   ========================================================================== */
+
+:root{
+  --navy:#0E2A78;
+  --navy-deep:#081A4D;
+  --navy-card:#132F82;
+  --line:rgba(242,213,138,.26);
+
+  --gold:#D4A640;
+  --gold-light:#F2D58A;
+  --gold-rgb:212,166,64;
+  --ivory:#FAF7F0;
+  --ivory-dim:#D7DCEC;
+  --red:#E8392A;
+
+  --pad:84px;
+  --r-lg:36px;
+  --r-md:26px;
+  --r-sm:16px;
+
+  --font: 'Display', 'Montserrat', 'Arial', 'Helvetica Neue', Helvetica,
+          'Noto Sans', 'DejaVu Sans', 'Liberation Sans', sans-serif;
+}
+
+/* Шөнийн хувилбар: ижил layout, бараан дэвсгэр */
+.t-night{
+  --navy:#081A4D;
+  --navy-deep:#04102F;
+  --navy-card:#0C2360;
+}
+
+*,*::before,*::after{ margin:0; padding:0; box-sizing:border-box; }
+
+html,body{
+  width:1080px; height:1350px;
+  background:var(--navy);
+  overflow:hidden;
+}
+
+body{
+  font-family:var(--font);
+  color:var(--ivory);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+
+.slide{
+  position:relative;
+  width:1080px; height:1350px;
+  overflow:hidden;
+  background:linear-gradient(180deg, var(--navy) 0%, var(--navy-deep) 100%);
+  display:flex; flex-direction:column;
+}
+
+/* Алтан тодруулга ({{...}}) */
+.hl{ color:var(--gold); }
+
+/* ------------------------------------------------------------ ерөнхий --- */
+/* Дээд талын цувралын шошго */
+.series{
+  display:inline-flex; align-items:center; gap:14px;
+  font-size:27px; font-weight:800; letter-spacing:.16em;
+  text-transform:uppercase; color:var(--gold-light);
+}
+.series .bar{ width:54px; height:4px; background:var(--gold); border-radius:3px; }
+
+/* Доод мөр: лого + домайн. autofit нь .brand-ийг хэмжилтээс хасдаг. */
+.brand{
+  position:absolute; left:var(--pad); right:var(--pad); bottom:48px;
+  display:flex; align-items:center; justify-content:space-between;
+  z-index:6;
+}
+.brand .site{
+  font-size:28px; font-weight:800; letter-spacing:.04em; color:var(--gold-light);
+}
+.brand .logo{
+  width:118px; height:118px; object-fit:contain;
+  border-radius:50%;
+}
+.pageno{
+  position:absolute; right:var(--pad); top:56px;
+  font-size:26px; font-weight:800; color:rgba(250,247,240,.45); z-index:6;
+}
+
+.head{
+  padding:var(--pad) var(--pad) 0;
+  display:flex; flex-direction:column; gap:26px;
+}
+.head h2{
+  font-size:76px; line-height:1.06; font-weight:900; letter-spacing:-.02em;
+}
+.rule{ width:150px; height:6px; background:var(--gold); border-radius:4px; }
+
+/* ---------------------------------------------------------------- COVER -- */
+.cover .bg{
+  position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+  filter:saturate(.9) contrast(1.04);
+}
+.cover .scrim{
+  position:absolute; inset:0;
+  background:linear-gradient(180deg,
+    rgba(8,26,77,.42) 0%,
+    rgba(8,26,77,.38) 30%,
+    rgba(8,26,77,.92) 72%,
+    rgba(8,26,77,.99) 100%);
+}
+.cover .edge{
+  position:absolute; inset:34px;
+  border:3px solid rgba(var(--gold-rgb),.42);
+  border-radius:6px; pointer-events:none;
+}
+.cover .inner{
+  position:relative; z-index:3; margin-top:auto;
+  padding:0 var(--pad) 176px;
+  display:flex; flex-direction:column; gap:30px;
+}
+.cover h1{
+  font-size:108px; line-height:1.02; font-weight:900; letter-spacing:-.025em;
+  text-shadow:0 8px 40px rgba(0,0,0,.55);
+}
+.cover .sub{
+  font-size:38px; line-height:1.36; font-weight:600; color:var(--ivory-dim);
+  max-width:880px;
+}
+.cover .cta{
+  align-self:flex-start; margin-top:8px;
+  display:inline-flex; align-items:center; gap:16px;
+  padding:22px 40px; border-radius:999px;
+  background:var(--gold); color:var(--navy-deep);
+  font-size:32px; font-weight:900; letter-spacing:.06em; text-transform:uppercase;
+}
+
+/* ------------------------------------------------------- TIPS / CHECKLIST */
+.s-list{
+  flex:1; display:flex; flex-direction:column; gap:26px;
+  padding:48px var(--pad) 150px;
+}
+.s-item{
+  display:flex; gap:28px; align-items:flex-start;
+  padding:30px 34px;
+  background:var(--navy-card);
+  border:2px solid var(--line);
+  border-radius:var(--r-md);
+}
+.s-num{
+  flex:0 0 auto; width:66px; height:66px; border-radius:18px;
+  background:var(--gold); color:var(--navy-deep);
+  display:flex; align-items:center; justify-content:center;
+  font-size:34px; font-weight:900;
+}
+.s-tick{
+  flex:0 0 auto; width:56px; height:56px; border-radius:50%;
+  border:3px solid var(--gold); color:var(--gold);
+  display:flex; align-items:center; justify-content:center;
+  font-size:32px; font-weight:900;
+}
+.s-body{ display:flex; flex-direction:column; gap:10px; }
+.s-title{ font-size:42px; line-height:1.14; font-weight:900; color:var(--gold-light); }
+.s-text{ font-size:33px; line-height:1.34; font-weight:600; color:var(--ivory); }
+
+/* -------------------------------------------------------------- PACKAGE -- */
+.pkg{ padding:118px var(--pad) 170px; display:flex; flex-direction:column;
+      justify-content:center; gap:30px; }
+.pkg .badge{
+  align-self:flex-start; padding:14px 28px; border-radius:999px;
+  border:2px solid var(--gold); color:var(--gold);
+  font-size:26px; font-weight:800; letter-spacing:.1em; text-transform:uppercase;
+}
+.pkg .name{ font-size:72px; line-height:1.06; font-weight:900; }
+.pkg .price-row{ display:flex; align-items:flex-end; gap:18px; }
+.pkg .price{ font-size:104px; line-height:1; font-weight:900; color:var(--gold); letter-spacing:-.03em; }
+.pkg .per{ font-size:36px; font-weight:800; color:var(--ivory-dim); padding-bottom:12px; }
+.pkg .dur{
+  display:inline-flex; align-self:flex-start; padding:12px 26px;
+  border-radius:var(--r-sm); background:rgba(var(--gold-rgb),.14);
+  font-size:32px; font-weight:800; color:var(--gold-light);
+}
+.pkg .keys{ display:flex; flex-direction:column; gap:18px; margin-top:6px; }
+.pkg .key{
+  display:flex; gap:20px; align-items:flex-start;
+  font-size:34px; line-height:1.3; font-weight:650; color:var(--ivory);
+}
+.pkg .key .dot{
+  flex:0 0 auto; width:16px; height:16px; margin-top:14px;
+  background:var(--gold); border-radius:50%;
+}
+.pkg .allin{
+  margin-top:6px; padding:24px 30px; border-radius:var(--r-md);
+  background:var(--navy-card); border:2px solid var(--line);
+  font-size:32px; font-weight:800; line-height:1.3; color:var(--gold-light);
+}
+.pkg .notin{
+  margin-top:6px; padding:22px 28px; border-radius:var(--r-md);
+  border:2px solid rgba(232,57,42,.55);
+  font-size:30px; font-weight:700; line-height:1.3; color:var(--ivory-dim);
+}
+
+/* --------------------------------------------------------------- REVIEW -- */
+.review{ padding:118px var(--pad) 170px; display:flex; flex-direction:column;
+         justify-content:center; gap:30px; }
+.quote{
+  padding:40px 42px; border-radius:var(--r-lg);
+  background:var(--navy-card); border:2px solid var(--line);
+  display:flex; flex-direction:column; gap:26px;
+}
+.quote .stars{ font-size:44px; letter-spacing:.1em; color:var(--gold); }
+.quote .text{ font-size:40px; line-height:1.34; font-weight:650; }
+.quote .who{ font-size:32px; font-weight:800; color:var(--gold-light); }
+.quote .meta{ font-size:26px; font-weight:600; color:var(--ivory-dim); }
+
+/* ------------------------------------------------------------------ CTA -- */
+.cta-slide{
+  flex:1; display:flex; flex-direction:column; align-items:center;
+  justify-content:center; gap:34px; text-align:center;
+  padding:var(--pad) var(--pad) 170px;
+}
+.cta-slide .glow{
+  position:absolute; width:1100px; height:1100px; border-radius:50%;
+  background:radial-gradient(circle, rgba(var(--gold-rgb),.22) 0%, rgba(var(--gold-rgb),0) 68%);
+  top:-180px; pointer-events:none;
+}
+.cta-slide .logo-big{ width:250px; height:250px; object-fit:contain; border-radius:50%; z-index:3; }
+.cta-slide .slogan{ font-size:66px; line-height:1.12; font-weight:900; z-index:3; }
+.cta-slide .say{ font-size:38px; line-height:1.36; font-weight:650; color:var(--ivory-dim); max-width:860px; z-index:3; }
+.cta-slide .site-big{
+  margin-top:8px; padding:22px 44px; border-radius:999px;
+  background:var(--gold); color:var(--navy-deep);
+  font-size:38px; font-weight:900; letter-spacing:.04em; z-index:3;
+}

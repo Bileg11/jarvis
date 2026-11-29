@@ -1,0 +1,227 @@
+name: LFS Shanghai - auto post
+
+# Carousel болон 3D Reel ээлжлэн гарна (тэгш өдөр carousel, сондгой өдөр reel).
+# Улаанбаатарын цагаар 19:00 (11:00 UTC).
+#
+# АНХААР: анхдагчаар ЮУ Ч НИЙТЛЭХГҮЙ (dry run).
+#   - Гараар ажиллуулахдаа publish = true гэвэл нийтэлнэ.
+#   - Хуваарийн дагуу автоматаар нийтлүүлэхийг хүсвэл repo-ийн Variables дотор
+#     LFS_AUTOPUBLISH = true гэж нэмнэ.
+
+on:
+  schedule:
+    - cron: '0 11 * * *'
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: 'Юу гаргах вэ'
+        required: false
+        default: 'auto'
+        type: choice
+        options: ['auto', 'carousel', 'reel']
+      fact:
+        description: 'Баримтын ID (хоосон бол өдрийн ээлжээр). Жишээ: prep-sim'
+        required: false
+        type: string
+      publish:
+        description: 'Жинхэнээсээ нийтлэх үү? (анхдагч: үгүй)'
+        required: false
+        default: false
+        type: boolean
+      only:
+        description: 'Аль платформд'
+        required: false
+        default: 'both'
+        type: choice
+        options: ['both', 'ig', 'fb']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lfs-auto-post
+  cancel-in-progress: false
+
+jobs:
+  decide:
+    runs-on: ubuntu-latest
+    outputs:
+      kind: ${{ steps.pick.outputs.kind }}
+      publish: ${{ steps.pick.outputs.publish }}
+    steps:
+      - id: pick
+        run: |
+          KIND="${{ inputs.kind }}"
+          if [ -z "$KIND" ] || [ "$KIND" = "auto" ]; then
+            DAYS=$(( $(date -u +%s) / 86400 ))
+            if [ $(( DAYS % 2 )) -eq 0 ]; then KIND=carousel; else KIND=reel; fi
+          fi
+          echo "kind=$KIND" >> "$GITHUB_OUTPUT"
+
+          PUB=false
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.publish }}" = "true" ]; then PUB=true; fi
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "${{ vars.LFS_AUTOPUBLISH }}" = "true" ]; then PUB=true; fi
+          echo "publish=$PUB" >> "$GITHUB_OUTPUT"
+          echo "Төрөл: $KIND, нийтлэх: $PUB"
+
+  # ───────────────────────────── CAROUSEL ─────────────────────────────
+  carousel:
+    needs: decide
+    if: needs.decide.outputs.kind == 'carousel'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: carousel
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: carousel/package-lock.json
+
+      - name: Сангуудыг суулгах
+        run: npm ci --no-audit --no-fund
+
+      - name: Монгол кирилл фонт
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            fonts-dejavu-core fonts-liberation fonts-noto-core
+          fc-cache -f
+
+      - name: Chrome бэлтгэх
+        run: |
+          if [ -x /usr/bin/google-chrome ]; then
+            echo "PUPPETEER_EXECUTABLE_PATH=/usr/bin/google-chrome" >> "$GITHUB_ENV"
+          else
+            npx --yes @puppeteer/browsers install chrome@stable --path "$HOME/.cache/puppeteer"
+            echo "PUPPETEER_CACHE_DIR=$HOME/.cache/puppeteer" >> "$GITHUB_ENV"
+          fi
+
+      - name: post.json үүсгэх
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-2.0-flash' }}
+          KIND: carousel
+          FACT_ID: ${{ inputs.fact }}
+        run: node lfs/generate.js
+
+      - name: PNG рендерлэх
+        run: node lfs/render.js lfs/post.json
+
+      - name: Баталгаажуулах
+        run: node lfs/verify.js
+
+      - name: slug
+        id: meta
+        run: echo "slug=$(node -p "require('./lfs/post.json').meta.slug")" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lfs-carousel-${{ steps.meta.outputs.slug }}
+          path: |
+            carousel/output/${{ steps.meta.outputs.slug }}/
+            carousel/lfs/post.json
+          retention-days: 14
+
+      - name: Instagram + Facebook руу нийтлэх
+        if: needs.decide.outputs.publish == 'true'
+        env:
+          ACCESS_TOKEN_META: ${{ secrets.ACCESS_TOKEN_META }}
+          FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
+          INSTAGRAM_BUSINESS_ID: ${{ secrets.INSTAGRAM_BUSINESS_ID }}
+          META_API_VERSION: ${{ vars.META_API_VERSION || 'v21.0' }}
+        run: |
+          ARGS="--yes"
+          ONLY="${{ inputs.only }}"
+          if [ -n "$ONLY" ] && [ "$ONLY" != "both" ]; then ARGS="$ARGS --only $ONLY"; fi
+          node lfs/publish.js $ARGS
+
+      - name: Нийтлээгүй бол урьдчилан харах
+        if: needs.decide.outputs.publish != 'true'
+        run: node lfs/publish.js
+
+  # ────────────────────────────── 3D REEL ─────────────────────────────
+  reel:
+    needs: decide
+    if: needs.decide.outputs.kind == 'reel'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: carousel
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: carousel/package-lock.json
+
+      - name: Үндсэн сангууд
+        run: npm ci --no-audit --no-fund
+
+      - name: Remotion сангууд (зөвхөн reel-д)
+        run: npm install --prefix reel --no-audit --no-fund
+
+      - name: Монгол кирилл фонт
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            fonts-dejavu-core fonts-liberation fonts-noto-core
+          fc-cache -f
+
+      - name: Дуу үүсгэх (хөгжим + эффект)
+        run: node reel/scripts/make-audio.js
+
+      - name: post.json үүсгэх
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-2.0-flash' }}
+          KIND: reel
+          FACT_ID: ${{ inputs.fact }}
+        run: node lfs/generate.js
+
+      - name: MP4 рендерлэх (Three.js + Remotion)
+        env:
+          REMOTION_GL: swangle
+          REMOTION_CONCURRENCY: '2'
+        run: node reel/scripts/render.js
+
+      - name: Баталгаажуулах (still frame-үүдтэй)
+        run: node lfs/verify.js
+
+      - name: slug
+        id: meta
+        run: echo "slug=$(node -p "require('./lfs/post.json').meta.slug")" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lfs-reel-${{ steps.meta.outputs.slug }}
+          path: |
+            carousel/output/${{ steps.meta.outputs.slug }}/
+            carousel/lfs/post.json
+          retention-days: 14
+
+      - name: Instagram + Facebook Reel рүү нийтлэх
+        if: needs.decide.outputs.publish == 'true'
+        env:
+          ACCESS_TOKEN_META: ${{ secrets.ACCESS_TOKEN_META }}
+          FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
+          INSTAGRAM_BUSINESS_ID: ${{ secrets.INSTAGRAM_BUSINESS_ID }}
+          META_API_VERSION: ${{ vars.META_API_VERSION || 'v21.0' }}
+          # Resumable upload бүтэхгүй үед MP4-г GitHub Release дээр ТҮР тавина
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ARGS="--yes"
+          ONLY="${{ inputs.only }}"
+          if [ -n "$ONLY" ] && [ "$ONLY" != "both" ]; then ARGS="$ARGS --only $ONLY"; fi
+          node lfs/publish.js $ARGS
+
+      - name: Нийтлээгүй бол урьдчилан харах
+        if: needs.decide.outputs.publish != 'true'
+        run: node lfs/publish.js

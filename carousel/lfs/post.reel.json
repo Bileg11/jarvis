@@ -1,0 +1,74 @@
+{
+  "meta": {
+    "kind": "reel",
+    "slug": "lfs-prep-sim-reel",
+    "brand": "lfsshanghai.com",
+    "series": "ШАНХАЙД БЭЛДЭХ",
+    "factId": "prep-sim",
+    "caption": "Нисэх буудалд SIM карт авах.\n\nДэлгэрэнгүй мэдээлэл авахыг хүсвэл \"1\" гээд коммент бичээрэй\nlfsshanghai.com",
+    "hashtags": [
+      "#шанхай",
+      "#хятад",
+      "#аялал",
+      "#lfsshanghai",
+      "#shanghai"
+    ],
+    "generatedAt": "2026-11-29T12:38:54.876Z",
+    "source": "https://lfsshanghai.com/blog/shanghai-preparation/"
+  },
+  "reel": {
+    "scene": "airport",
+    "hud": "ШАНХАЙД БЭЛДЭХ",
+    "lines": [
+      {
+        "who": "A",
+        "text": "Шанхай явах гэж байна. Юу бэлдэх вэ?",
+        "dur": 3.38
+      },
+      {
+        "who": "B",
+        "text": "Монголын SIM-ийн роуминг маш үнэтэй болдог.",
+        "dur": 3.38
+      },
+      {
+        "who": "A",
+        "text": "Тэгээд?",
+        "dur": 1.53
+      },
+      {
+        "who": "B",
+        "text": "Pudong нисэх буудал дотор China Mobile, China Unicom.",
+        "dur": 3.38
+      },
+      {
+        "who": "A",
+        "text": "Өөр юу хэрэгтэй вэ?",
+        "dur": 2.88
+      },
+      {
+        "who": "B",
+        "text": "Сарын 100 юань орчим: хязгааргүй дата, дотоод дуудлага.",
+        "dur": 3.38
+      },
+      {
+        "who": "A",
+        "text": "Өө, тийм үү?",
+        "dur": 2.3
+      },
+      {
+        "who": "B",
+        "text": "Tourist SIM авбал хурдан бөгөөд хялбар.",
+        "dur": 3.38
+      },
+      {
+        "who": "A",
+        "text": "Ойлголоо. Урьдчилж бэлдэх нь дээр юм байна.",
+        "dur": 3.38
+      }
+    ],
+    "outro": {
+      "title": "Шанхайд хэрэгтэй бүхэн НЭГ ДОР",
+      "sub": "lfsshanghai.com"
+    }
+  }
+}

@@ -23,6 +23,22 @@ export const HEIGHT = 1350;
 const __dirname = path.dirname(url.fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 
+/**
+ * Дизайн систем = CSS + template-ууд + theme-ийн жагсаалт.
+ * Нэг рендер хөдөлгүүрээр хэд хэдэн брэнд (KHAN AI, LFS Shanghai) үйлчлүүлэхийн тулд
+ * renderPost() нь ямар дизайнаар зурахаа параметрээр хүлээж авна.
+ */
+export const KHAN_DESIGN = {
+  name: 'khan',
+  cssPath: path.join(__dirname, 'templates', 'base.css'),
+  templates: TEMPLATES,
+  templateNames: TEMPLATE_NAMES,
+  themes: { khan: 't-khan', blue: 't-blue', green: '' },
+  defaultTheme: 'khan',
+  defaultBrand: '@khan.ai',
+  logoPath: path.join(ROOT, 'assets', 'img', 'avatar.svg'),
+};
+
 /* ----------------------------------------------------------- CLI argv ---- */
 function parseArgs(argv) {
   const out = { input: 'post.json', outDir: null, keepHtml: false, theme: null };
@@ -106,10 +122,8 @@ function resolveAssetsDeep(node, warnings) {
 }
 
 /* ---------------------------------------------------------------- HTML --- */
-const THEMES = { khan: 't-khan', blue: 't-blue', green: '' };
-
-function buildHtml(bodyHtml, css, faces, theme) {
-  const cls = THEMES[theme] ?? '';
+function buildHtml(bodyHtml, css, faces, theme, themes) {
+  const cls = themes[theme] ?? '';
   return `<!doctype html>
 <html lang="mn"${cls ? ` class="${cls}"` : ''}><head><meta charset="utf-8">
 <style>${faces}\n${css}</style>
@@ -255,8 +269,14 @@ function autofitInPage(H) {
 }
 
 /* ------------------------------------------------------------- render --- */
-export async function renderPost(post, { outDir, keepHtml = false, theme: themeOverride = null } = {}) {
+export async function renderPost(
+  post,
+  { outDir, keepHtml = false, theme: themeOverride = null, design = KHAN_DESIGN } = {},
+) {
   const warnings = [];
+  const THEMES = design.themes;
+  const DESIGN_TEMPLATES = design.templates;
+  const DESIGN_TEMPLATE_NAMES = design.templateNames ?? Object.keys(design.templates);
 
   // 1) Урт зураас устгах шүүлтүүр (ЭНД бүх текст дамжина)
   const clean = sanitizeDeep(post);
@@ -267,11 +287,11 @@ export async function renderPost(post, { outDir, keepHtml = false, theme: themeO
   const slides = data.slides ?? [];
   if (!slides.length) throw new Error('post.json дотор "slides" массив хоосон байна.');
 
-  const brand = data.meta?.brand ?? '@khan.ai';
-  const theme = themeOverride ?? data.meta?.theme ?? 'khan';
+  const brand = data.meta?.brand ?? design.defaultBrand;
+  const theme = themeOverride ?? data.meta?.theme ?? design.defaultTheme;
 
   // Брэндийн лого: outro дээр avatar бичээгүй үед хэрэглэнэ
-  const logoPath = path.join(ROOT, 'assets', 'img', 'avatar.svg');
+  const logoPath = design.logoPath ?? path.join(ROOT, 'assets', 'img', 'avatar.svg');
   const logo = fs.existsSync(logoPath) ? url.pathToFileURL(logoPath).href : '';
   if (!(theme in THEMES)) {
     throw new Error(`Танихгүй theme: "${theme}". Боломжит: ${Object.keys(THEMES).join(', ')}`);
@@ -280,7 +300,7 @@ export async function renderPost(post, { outDir, keepHtml = false, theme: themeO
   const dir = outDir ?? path.join(ROOT, 'output', slug);
   fs.mkdirSync(dir, { recursive: true });
 
-  const css = fs.readFileSync(path.join(__dirname, 'templates', 'base.css'), 'utf8');
+  const css = fs.readFileSync(design.cssPath, 'utf8');
   const faces = fontFaces();
 
   // Chrome нь about:blank хуудаснаас file:// зураг ачаалахыг хориглодог тул
@@ -301,15 +321,15 @@ export async function renderPost(post, { outDir, keepHtml = false, theme: themeO
 
     for (let i = 0; i < slides.length; i++) {
       const slide = slides[i];
-      const tpl = TEMPLATES[slide.type];
+      const tpl = DESIGN_TEMPLATES[slide.type];
       if (!tpl) {
         throw new Error(
-          `Танихгүй slide type: "${slide.type}". Боломжит: ${TEMPLATE_NAMES.join(', ')}`,
+          `Танихгүй slide type: "${slide.type}". Боломжит: ${DESIGN_TEMPLATE_NAMES.join(', ')}`,
         );
       }
 
-      const ctx = { brand, logo, index: i + 1, total: slides.length };
-      const html = buildHtml(tpl(slide, ctx), css, faces, theme);
+      const ctx = { brand, logo, index: i + 1, total: slides.length, meta: data.meta ?? {} };
+      const html = buildHtml(tpl(slide, ctx), css, faces, theme, THEMES);
 
       fs.writeFileSync(tmpHtml, html, 'utf8');
       await page.goto(url.pathToFileURL(tmpHtml).href + '?i=' + i, { waitUntil: 'load' });
@@ -354,6 +374,8 @@ export async function renderPost(post, { outDir, keepHtml = false, theme: themeO
   // 4) publish.js-д хэрэглэх manifest
   const manifest = {
     slug,
+    kind: 'carousel',
+    design: design.name,
     createdAt: new Date().toISOString(),
     width: WIDTH,
     height: HEIGHT,
@@ -361,6 +383,7 @@ export async function renderPost(post, { outDir, keepHtml = false, theme: themeO
     caption: data.meta?.caption ?? '',
     hashtags: data.meta?.hashtags ?? [],
     files,
+    warnings,
   };
   fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify(manifest, null, 2));
 

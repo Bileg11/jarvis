@@ -1,0 +1,21 @@
+{
+  "name": "lfs-reel-engine",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "LFS Shanghai 3D харилцан ярианы reel (Three.js + @remotion/three). 1080x1920 MP4.",
+  "scripts": {
+    "audio": "node scripts/make-audio.js",
+    "render": "node scripts/render.js",
+    "studio": "remotion studio src/index.jsx"
+  },
+  "dependencies": {
+    "@react-three/fiber": "^8.17.10",
+    "@remotion/cli": "^4.0.0",
+    "@remotion/three": "^4.0.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.0",
+    "three": "^0.170.0"
+  }
+}

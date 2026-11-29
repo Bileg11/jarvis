@@ -1,0 +1,55 @@
+{
+  "meta": {
+    "kind": "carousel",
+    "slug": "lfs-prep-apps",
+    "brand": "lfsshanghai.com",
+    "theme": "lfs",
+    "series": "ШАНХАЙД БЭЛДЭХ",
+    "factId": "prep-apps",
+    "caption": "Шанхайд буугаад Google, Instagram нээгдэхгүй бол юу хийх вэ.\n\nМонголд байхдаа л бэлдэх 5 апп байна. Дэлгэрэнгүй мэдээлэл авахыг хүсвэл \"1\" гээд коммент бичээрэй.\nlfsshanghai.com",
+    "hashtags": ["#шанхай", "#хятад", "#аялал", "#lfsshanghai", "#shanghai", "#монголоос"]
+  },
+  "slides": [
+    {
+      "type": "lfs_cover",
+      "bg": "https://lfsshanghai.com/img/health/Bund2.jpg",
+      "series": "ШАНХАЙД БЭЛДЭХ",
+      "title": "Монголд байхдаа {{заавал}} суулгах аппууд",
+      "sub": "Хятадад ороод татаж авах боломжгүй болдог. Эндээс өмнө бэлд.",
+      "cta": "ЦААШ ГҮЙЛГЭЭРЭЙ"
+    },
+    {
+      "type": "lfs_tips",
+      "series": "ШАНХАЙД БЭЛДЭХ",
+      "title": "Холбоо, төлбөрийн {{3 апп}}",
+      "items": [
+        { "title": "VPN", "text": "Google, Facebook, Instagram, YouTube Хятадад ажиллахгүй. Монголд байхдаа суулга." },
+        { "title": "WeChat", "text": "Ярилцах, төлбөр, захиалга бүгдэнд хэрэглэнэ. Монголын дугаараар бүртгэж болно." },
+        { "title": "Alipay", "text": "International Version сонгоод Visa эсвэл Mastercard нэмнэ." }
+      ]
+    },
+    {
+      "type": "lfs_tips",
+      "series": "ШАНХАЙД БЭЛДЭХ",
+      "title": "Орчуулга, {{газрын зураг}}",
+      "items": [
+        { "title": "Орчуулга", "text": "Google Translate VPN-гүй ажиллахгүй. Камераар хятад бичиг уншдаг апп суулга." },
+        { "title": "Газрын зураг", "text": "Google Maps Хятадад нарийн биш. Дотоодын газрын зургийн апп ашиглана." },
+        { "title": "SIM карт", "text": "Pudong буудал дотор China Unicom, China Mobile байна. Сарын 100 юань орчим." }
+      ]
+    },
+    {
+      "type": "lfs_checklist",
+      "series": "ШАНХАЙД БЭЛДЭХ",
+      "title": "Онгоцонд сууахаас {{өмнө}} шалга",
+      "items": [
+        { "text": "VPN суулгасан, Хятад руу ороод тест хийхээр болсон" },
+        { "text": "WeChat Pay-д карт холбосон" },
+        { "text": "Alipay International Version бэлэн" },
+        { "text": "Паспортын хуулбарыг тусад нь хадгалсан" }
+      ]
+    },
+    { "type": "lfs_package", "packageId": "full" },
+    { "type": "lfs_cta" }
+  ]
+}

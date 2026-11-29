@@ -4,12 +4,24 @@
   "private": true,
   "description": "0 MNT cost auto carousel generator + publisher for @khan.ai (Instagram + Facebook)",
   "type": "module",
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "render": "node src/render.js",
     "generate": "node scripts/generate.js",
     "publish": "node scripts/publish.js",
-    "all": "npm run generate && npm run render && npm run publish"
+    "all": "npm run generate && npm run render && npm run publish",
+    "lfs:generate": "node lfs/generate.js",
+    "lfs:render": "node lfs/render.js",
+    "lfs:verify": "node lfs/verify.js",
+    "lfs:publish": "node lfs/publish.js",
+    "lfs:carousel": "node lfs/generate.js --kind carousel && node lfs/render.js && node lfs/verify.js",
+    "lfs:reel": "node lfs/generate.js --kind reel && node reel/scripts/render.js && node lfs/verify.js",
+    "reel:install": "npm install --prefix reel --no-audit --no-fund",
+    "reel:audio": "node reel/scripts/make-audio.js",
+    "reel:render": "node reel/scripts/render.js",
+    "reel:studio": "npm --prefix reel run studio"
   },
   "dependencies": {
     "puppeteer-core": "^23.11.1"

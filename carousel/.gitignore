@@ -9,3 +9,14 @@ output/*
 
 # Локал Claude тохиргоо
 .claude/settings.local.json
+
+# LFS 3D reel engine
+reel/node_modules/
+reel/public/audio/*.wav
+lfs/.cache/
+lfs/post.test.json
+
+# Repo-гийн үндсэн .gitignore дээр *.png байгаа. Брэндийн лого заавал орох ёстой,
+# эс бөгөөс CI дээр логогүй пост гарна.
+!assets/img/lfs-logo.png
+!reel/public/lfs-logo.png
