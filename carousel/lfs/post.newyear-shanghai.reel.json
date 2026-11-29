@@ -1,0 +1,77 @@
+{
+  "meta": {
+    "kind": "reel",
+    "slug": "lfs-newyear-shanghai-reel",
+    "brand": "lfsshanghai.com",
+    "series": "ШАНХАЙН ШИНЭ ЖИЛ",
+    "caption": "Шанхайн шинэ жил: гэрэл, баяр, шөнийн хот.\n\nДэлгэрэнгүй мэдээлэл авахыг хүсвэл \"1\" гээд коммент бичээрэй\nlfsshanghai.com",
+    "hashtags": [
+      "#шинэжил",
+      "#шанхай",
+      "#аялал",
+      "#lfsshanghai",
+      "#shanghai"
+    ],
+    "generatedAt": "2026-11-30T00:00:00.000Z"
+  },
+  "reel": {
+    "scene": "festive",
+    "hud": "ШАНХАЙН ШИНЭ ЖИЛ",
+    "lines": [
+      {
+        "who": "A",
+        "text": "Хөөе, Шанхайд шинэ жил гоё болдог уу?",
+        "rate": "+5%",
+        "pitch": "+14Hz",
+        "dur": 3.48,
+        "audio": "voice/lfs-newyear-shanghai-reel/line-01.mp3"
+      },
+      {
+        "who": "B",
+        "text": "Галзуу гоё! Диснейлэнд, Christmas market, шөнийн хот.",
+        "say": "Галзуу гоё! Диснейлэнд, Крисмас маркет, шөнийн хот.",
+        "rate": "+14%",
+        "pitch": "+40Hz",
+        "dur": 4.72,
+        "audio": "voice/lfs-newyear-shanghai-reel/line-02.mp3"
+      },
+      {
+        "who": "B",
+        "text": "Ярих юм биш ээ!",
+        "rate": "+12%",
+        "pitch": "+36Hz",
+        "dur": 2.14,
+        "audio": "voice/lfs-newyear-shanghai-reel/line-03.mp3"
+      },
+      {
+        "who": "A",
+        "text": "Би энд хөлдөж байхад чи ч жаргаж байна аа.",
+        "rate": "-12%",
+        "pitch": "-30Hz",
+        "dur": 3.89,
+        "audio": "voice/lfs-newyear-shanghai-reel/line-04.mp3"
+      },
+      {
+        "who": "B",
+        "text": "Атаархаж суухаар LFS Shanghai-тай хүрээд ир ээ!",
+        "say": "Атаархаж суухаар Эл Эф Эс Шанхайтай хүрээд ир ээ!",
+        "rate": "+8%",
+        "pitch": "+24Hz",
+        "dur": 3.87,
+        "audio": "voice/lfs-newyear-shanghai-reel/line-05.mp3"
+      },
+      {
+        "who": "A",
+        "text": "За, чемоданаа бэлдлээ!",
+        "rate": "+12%",
+        "pitch": "+30Hz",
+        "dur": 2.65,
+        "audio": "voice/lfs-newyear-shanghai-reel/line-06.mp3"
+      }
+    ],
+    "outro": {
+      "title": "Энэ шинэ жилээр уулзах газар: Шанхай",
+      "sub": "lfsshanghai.com"
+    }
+  }
+}

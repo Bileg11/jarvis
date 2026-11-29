@@ -13,6 +13,11 @@ output/*
 # LFS 3D reel engine
 reel/node_modules/
 reel/public/audio/*.wav
+
+# Хоолойн MP3 нь репод ОРНО: дахин үүсгэхэд VPN/proxy шаардагддаг тул
+# байхгүй бол видеог дахин рендерлэж чадахгүй. Харин .srt нь зөвхөн дууны
+# уртыг хэмжих завсрын файл, хэрэггүй.
+reel/public/voice/**/*.srt
 lfs/.cache/
 lfs/post.test.json
 

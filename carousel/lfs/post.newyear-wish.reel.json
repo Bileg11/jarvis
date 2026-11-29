@@ -1,0 +1,76 @@
+{
+  "meta": {
+    "kind": "reel",
+    "slug": "lfs-newyear-wish-reel",
+    "brand": "lfsshanghai.com",
+    "series": "ШИНЭ ЖИЛИЙН ХҮСЭЛ",
+    "caption": "Өвлийн өвгөнийг хүлээх үү, эсвэл өөрөө захиалах уу?\n\nДэлгэрэнгүй мэдээлэл авахыг хүсвэл \"1\" гээд коммент бичээрэй\nlfsshanghai.com",
+    "hashtags": [
+      "#шинэжил",
+      "#шанхай",
+      "#аялал",
+      "#lfsshanghai",
+      "#shanghai"
+    ],
+    "generatedAt": "2026-11-30T00:00:00.000Z"
+  },
+  "reel": {
+    "scene": "winter",
+    "hud": "ШИНЭ ЖИЛИЙН ХҮСЭЛ",
+    "lines": [
+      {
+        "who": "A",
+        "text": "Чи өвлийн өвгөнөөс юу хүссэн?",
+        "rate": "+4%",
+        "pitch": "+12Hz",
+        "dur": 3.03,
+        "audio": "voice/lfs-newyear-wish-reel/line-01.mp3"
+      },
+      {
+        "who": "B",
+        "text": "Шанхай явах тасалбар.",
+        "rate": "-4%",
+        "pitch": "+6Hz",
+        "dur": 2.89,
+        "audio": "voice/lfs-newyear-wish-reel/line-02.mp3"
+      },
+      {
+        "who": "A",
+        "text": "Өвлийн өвгөн чинь аялал зохион байгуулдаг юм уу?",
+        "rate": "+2%",
+        "pitch": "-10Hz",
+        "dur": 3.75,
+        "audio": "voice/lfs-newyear-wish-reel/line-03.mp3"
+      },
+      {
+        "who": "B",
+        "text": "Үгүй ээ, LFS Shanghai зохион байгуулдаг юм.",
+        "say": "Үгүй ээ, Эл Эф Эс Шанхай зохион байгуулдаг юм.",
+        "rate": "+0%",
+        "pitch": "+4Hz",
+        "dur": 3.96,
+        "audio": "voice/lfs-newyear-wish-reel/line-04.mp3"
+      },
+      {
+        "who": "A",
+        "text": "Тэгвэл хоёулаа өвлийн өвгөнийг хүлээх хэрэггүй юм биш үү?",
+        "rate": "+7%",
+        "pitch": "+16Hz",
+        "dur": 4.05,
+        "audio": "voice/lfs-newyear-wish-reel/line-05.mp3"
+      },
+      {
+        "who": "B",
+        "text": "Харин тийм ээ, явъя!",
+        "rate": "+16%",
+        "pitch": "+42Hz",
+        "dur": 2.4,
+        "audio": "voice/lfs-newyear-wish-reel/line-06.mp3"
+      }
+    ],
+    "outro": {
+      "title": "Хүслээ бодит болго",
+      "sub": "lfsshanghai.com"
+    }
+  }
+}

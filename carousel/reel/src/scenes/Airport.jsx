@@ -5,7 +5,7 @@ export default function Airport({ t = 0 }) {
   return (
     <group>
       {/* шал */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[60, 60]} />
         <meshStandardMaterial color="#1E2A58" roughness={0.6} metalness={0.1} />
       </mesh>

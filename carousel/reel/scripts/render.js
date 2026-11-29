@@ -278,9 +278,20 @@ function main() {
   const skipRender = pngSeq && fromFrames && fs.existsSync(framesDir);
   if (skipRender) console.log('  --from-frames: кадрыг дахин зурахгүй, шууд видео болгоно.\n');
 
+  // Windows дээр shell: true тул аргументууд нэг командын мөр болж нийлдэг.
+  // Зай (space) агуулсан зам (ж: "C:\Program Files\...\chrome.exe") хашилтгүй
+  // бол тасарна. Тиймээс зайтай аргументыг хашилтална.
+  const quoteWin = (a) => {
+    if (!/\s/.test(a) || a.includes('"')) return a;
+    const eq = a.startsWith('--') ? a.indexOf('=') : -1;
+    return eq > 0 ? `${a.slice(0, eq + 1)}"${a.slice(eq + 1)}"` : `"${a}"`;
+  };
+  const spawnCmd = isWin ? quoteWin(cmd) : cmd;
+  const spawnArgs = isWin ? args.map(quoteWin) : args;
+
   const r = skipRender
     ? { status: 0 }
-    : spawnSync(cmd, args, {
+    : spawnSync(spawnCmd, spawnArgs, {
         cwd: REEL,
         stdio: 'inherit',
         env: process.env,

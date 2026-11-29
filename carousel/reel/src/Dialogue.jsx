@@ -8,34 +8,69 @@ import { ThreeCanvas } from '@remotion/three';
 import Airport from './scenes/Airport.jsx';
 import City from './scenes/City.jsx';
 import Room from './scenes/Room.jsx';
+import Winter from './scenes/Winter.jsx';
+import Festive from './scenes/Festive.jsx';
 import { VoxelPerson, Suitcase } from './Characters.jsx';
 import Subtitles, { SPEAKER } from './Subtitles.jsx';
 import Hud from './Hud.jsx';
 import { buildTimeline, OUTRO_SECONDS } from './timeline.js';
 import { noEmDash } from './text.js';
 
-const SCENES = { airport: Airport, city: City, room: Room };
+const SCENES = { airport: Airport, city: City, room: Room, winter: Winter, festive: Festive };
+
+// Чемодан зөвхөн "дотор/буудал" маягийн дүр зурагт л утгатай.
+const SCENES_WITH_SUITCASE = new Set(['airport', 'room']);
 
 /* ------------------------------------------------------------ 3D хэсэг -- */
-function Stage({ scene, t, look }) {
+function Stage({ scene, t, look, punch }) {
   const Scene = SCENES[scene] ?? Airport;
 
   // Ярьж байгаа дүр рүү камер бага зэрэг эргэнэ (shot reverse shot мэдрэмж).
   // Камерыг хөдөлгөхийн оронд бүх дүр зургийг эсрэг тийш нь гүйлгэнэ.
   const sway = Math.sin(t * 0.35) * 0.06;
 
+  // Камерын амьд хөдөлгөөн:
+  //  drift — маш удаан урагш-хойш "амьсгал"
+  //  rise  — бараг мэдэгдэхгүй дээш-доош хөвөлт
+  //  punch — шинэ мөр эхлэхэд богино хором ойртоод тайвширна
+  const drift = Math.sin(t * 0.13) * 0.22;
+  const rise = Math.sin(t * 0.21) * 0.05;
+
   return (
-    <group position={[-look * 0.18, 0, 0]} rotation={[0, -look * 0.04 + sway * 0.16, 0]}>
-      <ambientLight intensity={1.7} />
-      <directionalLight position={[4, 7, 5]} intensity={1.8} color="#FFF6E2" />
-      <directionalLight position={[-5, 3, -4]} intensity={0.8} color="#8FA6FF" />
-      <pointLight position={[0, 2.2, 3.2]} intensity={26} distance={16} color="#D4A640" />
+    <group
+      position={[-look * 0.18, rise, drift + punch * 0.42]}
+      rotation={[0, -look * 0.04 + sway * 0.16, 0]}
+    >
+      {/* Гэрэлтүүлэг: сүүдэр харагдахын тулд ambient-ыг багасгаж, нэг хүчтэй
+          түлхүүр гэрлээр сүүдэр тусгана. */}
+      <ambientLight intensity={0.95} />
+      <hemisphereLight args={['#BFD2FF', '#2A1E3A', 0.55]} />
+      <directionalLight
+        castShadow
+        position={[4.5, 8, 5]}
+        intensity={2.4}
+        color="#FFF6E2"
+        shadow-mapSize={[1024, 1024]}
+        shadow-camera-left={-9}
+        shadow-camera-right={9}
+        shadow-camera-top={9}
+        shadow-camera-bottom={-9}
+        shadow-camera-near={0.5}
+        shadow-camera-far={34}
+        shadow-bias={-0.0016}
+        shadow-normalBias={0.02}
+      />
+      {/* дүүргэгч: хүйтэн, сүүдрийг хэт хар болгохгүй */}
+      <directionalLight position={[-5, 3, -4]} intensity={0.7} color="#8FA6FF" />
+      {/* араас нь контур гэрэл: дүрүүдийг дэвсгэрээс салгана */}
+      <directionalLight position={[0, 3.4, -7]} intensity={1.15} color="#9FB6FF" />
+      <pointLight position={[0, 2.2, 3.2]} intensity={24} distance={16} color="#D4A640" />
 
       <Scene t={t} />
 
       <VoxelPerson x={-0.95} z={0.2} rotY={0.42} color="#F4F6FF" skin="#E8C6A0" speaking={look < 0} t={t} />
       <VoxelPerson x={0.95} z={0.2} rotY={-0.42} color="#D4A640" skin="#D9AE83" speaking={look > 0} t={t} />
-      {scene !== 'city' && <Suitcase position={[-0.05, 0, 1.5]} />}
+      {SCENES_WITH_SUITCASE.has(scene) && <Suitcase position={[-0.05, 0, 1.5]} />}
     </group>
   );
 }
@@ -102,6 +137,8 @@ export default function Dialogue({
   const { fps, width, height } = useVideoConfig();
 
   const tl = buildTimeline(lines, fps);
+  // Мөрүүдэд хоолойн файл хавсрагдсан эсэх (make-voice.js ажилласан бол).
+  const hasVoice = lines.some((l) => l?.audio);
   const dialogueEnd = tl.length ? tl[tl.length - 1].end : 0;
   const idx = tl.findIndex((l) => frame >= l.start && frame < l.end);
   const current = idx >= 0 ? tl[idx] : null;
@@ -114,18 +151,23 @@ export default function Dialogue({
   const prev = idx > 0 ? (tl[idx - 1].who === 'A' ? -1 : 1) : target;
   const look = prev + (target - prev) * ease;
 
+  // Шинэ мөр эхлэхэд камер богино хором ойртоод тайвширна. Энэ нь ярианд
+  // хэмнэл өгч, статик мэдрэмжийг арилгана.
+  const punch = current ? Math.exp(-since / (0.42 * fps)) : 0;
+
   const outroStart = dialogueEnd;
 
   return (
     <AbsoluteFill style={{ backgroundColor: '#081A4D' }}>
       <ThreeCanvas
         linear
+        shadows
         width={width}
         height={height}
         camera={{ position: [0, 1.5, 8.0], fov: 47 }}
         style={{ backgroundColor: '#081A4D' }}
       >
-        <Stage scene={scene} t={t} look={look} />
+        <Stage scene={scene} t={t} look={look} punch={punch} />
       </ThreeCanvas>
 
       {/* доод тал руу бараан шилжилт: хадмал уншигдахад тусална */}
@@ -148,10 +190,23 @@ export default function Dialogue({
       {/* ---- Дуу: зөвхөн хөгжим ба эффект. Хүний дуу хоолой ОГТ байхгүй. ---- */}
       {!muted && (
         <>
-          <Audio src={staticFile('audio/bed.wav')} volume={0.55} />
+          <Audio src={staticFile('audio/bed.wav')} volume={hasVoice ? 0.3 : 0.55} />
+
+          {/* Монгол хоолой: мөр бүрийн эхэнд тухайн мөрийн файл эхэлнэ.
+              Файлыг reel/scripts/make-voice.js үүсгэж, мөрийн dur-ыг дууны
+              яг урттай тааруулсан байдаг. */}
+          {hasVoice &&
+            tl.map((l, i) =>
+              lines[i]?.audio ? (
+                <Sequence key={`voice-${i}`} from={l.start} durationInFrames={l.end - l.start}>
+                  <Audio src={staticFile(lines[i].audio)} volume={1} />
+                </Sequence>
+              ) : null,
+            )}
+
           {tl.map((l, i) => (
             <Sequence key={i} from={l.start} durationInFrames={Math.round(0.2 * fps)}>
-              <Audio src={staticFile('audio/pop.wav')} volume={0.5} />
+              <Audio src={staticFile('audio/pop.wav')} volume={hasVoice ? 0.22 : 0.5} />
             </Sequence>
           ))}
           <Sequence from={Math.max(0, outroStart - 4)} durationInFrames={Math.round(0.7 * fps)}>

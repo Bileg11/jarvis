@@ -75,7 +75,7 @@ export default function City({ t = 0 }) {
   return (
     <group>
       {/* газар */}
-      <mesh position={[0, 0, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <mesh position={[0, 0, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[60, 60]} />
         <meshStandardMaterial color="#12204F" roughness={1} />
       </mesh>
