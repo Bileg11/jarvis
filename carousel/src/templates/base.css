@@ -389,9 +389,10 @@ body{
 .recap h2{ font-size:68px; line-height:1.07; font-weight:900; letter-spacing:-.02em; }
 .r-rule{ height:4px; width:132px; background:var(--acc); border-radius:4px;
   margin-top:10px; margin-bottom:54px; }
- /* Жагсаалт үлдсэн зайг эзэлж голлоно: 3 мөр ч, 6 мөр ч тэнцвэртэй харагдана */
-.r-list{ display:flex; flex-direction:column; gap:34px;
-  flex:1 1 auto; justify-content:center; min-height:0; }
+ /* Жагсаалт + тайлбар хамт голлоно: 3 мөр ч, 6 мөр ч тэнцвэртэй харагдана */
+.r-body{ display:flex; flex-direction:column; justify-content:center;
+  flex:1 1 auto; min-height:0; }
+.r-list{ display:flex; flex-direction:column; gap:34px; flex:0 0 auto; }
 .r-item{ display:flex; gap:26px; align-items:flex-start; }
 .r-num{
   flex:0 0 auto; width:70px; height:70px;
@@ -403,7 +404,7 @@ body{
 }
 .r-text{ font-size:40px; line-height:1.32; font-weight:700; padding-top:12px; }
 .r-note{
-  flex:0 0 auto; margin-top:40px; font-size:28px; line-height:1.4;
+  flex:0 0 auto; margin-top:44px; font-size:28px; line-height:1.4;
   font-weight:700; color:var(--muted);
 }
 

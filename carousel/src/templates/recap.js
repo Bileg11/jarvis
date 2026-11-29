@@ -31,8 +31,10 @@ export default function recap(slide, ctx) {
   ${eyebrow}
   <h2 data-autofit="68" data-autofit-min="44">${hl(slide.title ?? '')}</h2>
   <div class="r-rule"></div>
-  <div class="r-list">${items}</div>
-  ${note}
+  <div class="r-body">
+    <div class="r-list">${items}</div>
+    ${note}
+  </div>
   <div class="brand"><span class="dot"></span>${esc(ctx.brand)}</div>
   <div class="pageno">${ctx.index}/${ctx.total}</div>
 </div>`;
