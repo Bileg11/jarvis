@@ -56,7 +56,7 @@ function macOsTooOld() {
 
 function ensureAudio() {
   const dir = path.join(REEL, 'public', 'audio');
-  const need = ['bed.wav', 'pop.wav', 'whoosh.wav'];
+  const need = ['bed.wav', 'bed-festive.wav', 'pop.wav', 'whoosh.wav'];
   if (need.every((f) => fs.existsSync(path.join(dir, f)))) return;
   console.log('Дууны файл үүсгэж байна...');
   const r = spawnSync(process.execPath, [path.join(REEL, 'scripts', 'make-audio.js')], { stdio: 'inherit' });
@@ -78,9 +78,9 @@ function systemFfmpeg() {
  * Remotion-ийн дотоод ffmpeg хуучин macOS дээр аудио уншиж чаддаггүй тул
  * энэ ажлыг системийн ffmpeg хийнэ. Хугацаа нь Dialogue.jsx-тэй яг таарна.
  */
-function buildAudio(ff, { lines, frames, fps, outFile }) {
+function buildAudio(ff, { lines, frames, fps, outFile, music }) {
   const dir = path.join(REEL, 'public', 'audio');
-  const bed = path.join(dir, 'bed.wav');
+  const bed = path.join(dir, path.basename(music ?? 'audio/bed.wav'));
   const pop = path.join(dir, 'pop.wav');
   const whoosh = path.join(dir, 'whoosh.wav');
   const duration = frames / fps;
@@ -164,7 +164,7 @@ function main() {
   ensureDeps();
   ensureAudio();
 
-  const { scene, hud, lines, outro } = post.reel;
+  const { scene, hud, lines, outro, music } = post.reel;
   const frames = totalFrames(lines, FPS);
   const seconds = frames / FPS;
   if (seconds < 10 || seconds > 32) {
@@ -181,6 +181,7 @@ function main() {
     propsFile,
     JSON.stringify({
       scene, hud, lines, outro,
+      ...(music ? { music } : {}),
       brand: post.meta.brand ?? 'lfsshanghai.com',
       // PNG дараалал зурах үед Remotion дуу уншихгүй. Дууг дараа нь холино.
       muted: pngSeq,
@@ -329,7 +330,7 @@ function main() {
     console.log(`\nКадр: ${count} ширхэг. Дуу холиод видео болгож байна...`);
 
     const audioFile = path.join(outDir, 'audio.wav');
-    buildAudio(ff, { lines, frames, fps: FPS, outFile: audioFile });
+    buildAudio(ff, { lines, frames, fps: FPS, outFile: audioFile, music });
 
     const enc = spawnSync(
       ff,

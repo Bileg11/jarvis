@@ -1,0 +1,101 @@
+{
+  "meta": {
+    "kind": "reel",
+    "slug": "lfs-friends-joke-reel",
+    "brand": "lfsshanghai.com",
+    "series": "НАЙЗУУД",
+    "voiceSource": "elevenlabs-v3",
+    "caption": "Найз чинь ямагт эргэлзээд байдаг тэр нэг хүн байдаг л даа.\n\nШанхайн аялалын дэлгэрэнгүйг авахыг хүсвэл \"1\" гээд коммент бичээрэй\nlfsshanghai.com",
+    "hashtags": [
+      "#шинэжил",
+      "#шанхай",
+      "#аялал",
+      "#найзууд",
+      "#хошинshow",
+      "#lfsshanghai",
+      "#shanghai"
+    ],
+    "generatedAt": "2026-11-30T00:00:00.000Z"
+  },
+  "reel": {
+    "scene": "city",
+    "hud": "НАЙЗУУД",
+    "music": "audio/bed-festive.wav",
+    "lines": [
+      {
+        "who": "A",
+        "text": "Андаа, шинэ жилээр Шанхай явъя л даа.",
+        "say": "[excited] Андаа, шинэ жилээр Шанхай явъя л даа.",
+        "dur": 2.78,
+        "audio": "voice/lfs-friends-joke-reel/line-01.mp3"
+      },
+      {
+        "who": "A",
+        "text": "Диснейлэнд, Christmas market, Bund гээд...",
+        "say": "[excited] Диснейлэнд, Крисмас маркет, Бунд гээд...",
+        "dur": 3.2,
+        "audio": "voice/lfs-friends-joke-reel/line-02.mp3"
+      },
+      {
+        "who": "B",
+        "text": "Тэгье л дээ, Bronny James.",
+        "say": "[sarcastic] Тэгье л дээ, Бронни Жеймс.",
+        "dur": 2.47,
+        "audio": "voice/lfs-friends-joke-reel/line-03.mp3"
+      },
+      {
+        "who": "B",
+        "text": "Тэгээд яаж явахын plan байгаа юм уу?",
+        "say": "[curious] Тэгээд яаж явахын план байгаа юм уу?",
+        "dur": 2.47,
+        "audio": "voice/lfs-friends-joke-reel/line-04.mp3"
+      },
+      {
+        "who": "A",
+        "text": "LFS Shanghai аялал зарлачихсан байна.",
+        "say": "Эл Эф Эс Шанхай аялал зарлачихсан байна.",
+        "dur": 2.86,
+        "audio": "voice/lfs-friends-joke-reel/line-05.mp3"
+      },
+      {
+        "who": "B",
+        "text": "Наадах чинь найдвартай юм уу?",
+        "say": "[whispers] Наадах чинь... найдвартай юм уу?",
+        "dur": 2.54,
+        "duck": true,
+        "zoom": 1,
+        "audio": "voice/lfs-friends-joke-reel/line-06.mp3"
+      },
+      {
+        "who": "B",
+        "text": "Гажруулчхын бишүүздээ?",
+        "say": "[mischievously] Гажруулчхын бишүүздээ?",
+        "dur": 2.39,
+        "duck": true,
+        "zoom": 1,
+        "audio": "voice/lfs-friends-joke-reel/line-07.mp3"
+      },
+      {
+        "who": "A",
+        "text": "Чамтай найзалснаас гайгүй байлгүй дээ хаха",
+        "say": "Чамтай найзалснаас гайгүй байлгүй дээ [laughs]",
+        "dur": 3.15,
+        "laugh": true,
+        "audio": "voice/lfs-friends-joke-reel/line-08.mp3"
+      },
+      {
+        "who": "B",
+        "text": "Орцон орцон bronny james хахахаха",
+        "say": "[starts laughing] Орцон орцон Бронни Жеймс [laughs harder]",
+        "dur": 4.58,
+        "laugh": true,
+        "audio": "voice/lfs-friends-joke-reel/line-09.mp3"
+      }
+    ],
+    "outro": {
+      "title": "Шанхайн шинэ жил. Найзаа ав, замдаа гар.",
+      "sub": "lfsshanghai.com",
+      "showScene": true
+    }
+  }
+}

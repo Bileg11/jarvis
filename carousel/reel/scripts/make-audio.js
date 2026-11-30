@@ -94,6 +94,104 @@ function makeBed(seconds = 35) {
   return out;
 }
 
+/**
+ * ШИНЭ ЖИЛИЙН арын хөгжим. bed.wav-аас ялгаатай нь:
+ *   - чаргын хонх (sleigh bells): өндөр давтамжийн шуугианыг хэмнэлтэй цохино
+ *   - хонхон аялгуу (glockenspiel): до мажор, баяр хөөртэй
+ *   - дулаан аккордын дэвсгэр
+ * Бүгд кодоор үүснэ тул лицензийн асуудал ОГТ байхгүй, Instagram дуугүй
+ * болгохгүй. Монгол яриан дээр гацахгүйн тулд дууг нам байлгана.
+ */
+function makeFestiveBed(seconds = 35) {
+  const n = Math.round(seconds * RATE);
+  const out = new Float32Array(n);
+
+  const BPM = 100;
+  const beat = 60 / BPM;          // 0.6 сек
+  const eighth = beat / 2;        // чаргын хонхны хэмнэл
+  const bar = beat * 4;           // 2.4 сек, нэг аккорд
+
+  // До мажор: C - Am - F - G. Мажор тул баяртай сонсогдоно.
+  const chords = [
+    [-21, -17, -14], // C3  E3  G3
+    [-24, -21, -17], // A2  C3  E3
+    [-28, -24, -21], // F2  A2  C3
+    [-26, -22, -19], // G2  B2  D3
+  ];
+
+  // Хонхон аялгуу: [хагас тонны зөрүү A4-ээс, урт долоонхоор]
+  // До мажорын зэрэгцээ: C5=3 D5=5 E5=7 G5=10 A5=12 C6=15
+  const melody = [
+    [7, 2], [7, 2], [10, 4],          // ми ми соль
+    [3, 2], [5, 2], [7, 4],           // до рэ ми
+    [10, 2], [12, 2], [10, 2], [7, 2], // соль ля соль ми
+    [5, 4], [3, 4],                    // рэ до
+  ];
+
+  // Аялгууны эхлэх хором бүрийг урьдчилж тооцно
+  const hits = [];
+  let cursor = 0;
+  for (const [semi, eighths] of melody) {
+    hits.push({ start: cursor, dur: eighths * eighth, semi });
+    cursor += eighths * eighth;
+  }
+  const phrase = cursor; // нэг эргэлтийн урт
+
+  /** Хонхны өнгө: үндсэн ая дээр дээд хэсгүүд нэмж, хурдан унтарна. */
+  function bell(freq, age) {
+    const env = Math.exp(-3.4 * age);
+    return (
+      Math.sin(2 * Math.PI * freq * age) * 0.6 +
+      Math.sin(2 * Math.PI * freq * 2 * age) * 0.25 +
+      Math.sin(2 * Math.PI * freq * 3.01 * age) * 0.12
+    ) * env;
+  }
+
+  // Чаргын хонхны шуугиан: нэг туйлт дээд давтамжийн шүүлтүүр
+  let hp = 0;
+  let prevNoise = 0;
+
+  for (let i = 0; i < n; i++) {
+    const t = i / RATE;
+
+    /* --- дэвсгэр аккорд --- */
+    const ci = Math.floor(t / bar) % chords.length;
+    const inBar = (t % bar) / bar;
+    const swell = Math.sin(Math.PI * inBar) * 0.6 + 0.4;
+    let pad = 0;
+    for (const st of chords[ci]) {
+      const f = note(st);
+      pad += Math.sin(2 * Math.PI * f * t) * 0.3;
+      pad += Math.sin(2 * Math.PI * f * 2 * t) * 0.07;
+    }
+
+    /* --- хонхон аялгуу --- */
+    const inPhrase = t % phrase;
+    let lead = 0;
+    for (const h of hits) {
+      const age = inPhrase - h.start;
+      if (age >= 0 && age < h.dur + 0.4) lead += bell(note(h.semi + 12), age) * 0.3;
+    }
+
+    /* --- чаргын хонх --- */
+    // Найман хуваалт тутамд нэг цохилт. Бүтэн цохилт дээр арай чанга.
+    const sinceHit = t % eighth;
+    const hitIndex = Math.floor(t / eighth);
+    const accent = hitIndex % 2 === 0 ? 1 : 0.62;
+    const noise = Math.random() * 2 - 1;
+    // Дээд давтамж үлдээх энгийн шүүлтүүр: шинэ дээжээс хуучныг хасна
+    hp = 0.86 * (hp + noise - prevNoise);
+    prevNoise = noise;
+    const jingleEnv = Math.exp(-26 * sinceHit);
+    const jingle = hp * jingleEnv * accent * 0.26;
+
+    /* --- холих --- */
+    const fade = Math.min(1, t / 1.5, (seconds - t) / 1.5);
+    out[i] = (pad * 0.2 * swell + lead + jingle) * 0.2 * Math.max(0, fade);
+  }
+  return out;
+}
+
 /** Хадмал солигдох үеийн богино "поп". */
 function makePop() {
   const n = Math.round(0.14 * RATE);
@@ -127,6 +225,7 @@ function makeWhoosh() {
 fs.mkdirSync(OUT, { recursive: true });
 const files = [
   ['bed.wav', makeBed()],
+  ['bed-festive.wav', makeFestiveBed()],
   ['pop.wav', makePop()],
   ['whoosh.wav', makeWhoosh()],
 ];
