@@ -151,12 +151,16 @@ function flagOf(line, key) {
  * Мөр хооронд зөөлөн шилжих 0..1 дугтуй. Гэнэт асаж, унтрахгүй: мөрийн
  * эхэнд rampSeconds хугацаанд өмнөх утгаас шинэ утга руу гулсана.
  */
-function envelope(lines, tl, idx, frame, fps, key, rampSeconds = 0.34) {
+function envelope(lines, tl, idx, frame, fps, key, rampSeconds = 0.34, rampBackSeconds = null) {
   if (idx < 0) return 0;
   const target = flagOf(lines[idx], key);
   const prev = idx > 0 ? flagOf(lines[idx - 1], key) : 0;
   if (target === prev) return target;
-  const ramp = Math.max(1, Math.round(rampSeconds * fps));
+  // Буцаж ирэхдээ (target < prev) өөр хугацаа хэрэглэж болно. Хөгжим гэнэт
+  // унтрах нь зөв сонсогддог ч гэнэт эргэж ирвэл "дуу дахиад эхэллээ" мэт
+  // сонсогдоно. Тиймээс эргэж ирэхийг нь уртасгана.
+  const seconds = target < prev && rampBackSeconds !== null ? rampBackSeconds : rampSeconds;
+  const ramp = Math.max(1, Math.round(seconds * fps));
   const k = Math.min(1, Math.max(0, (frame - tl[idx].start) / ramp));
   return prev + (target - prev) * (k * k * (3 - 2 * k)); // smoothstep
 }
@@ -171,6 +175,11 @@ export default function Dialogue({
   // Арын хөгжим. post файлын reel.music дээр сольж болно, ж:
   // "music": "audio/bed-festive.wav" (шинэ жилийн хонхтой хувилбар).
   music = 'audio/bed.wav',
+  // Хөгжмийн чанга. 1 = энгийн. Хөгжим сонсогдохгүй бол post файлд
+  // "musicVolume": 1.5 гэж нэмнэ. Хэт чанга бол 0.6 гэх мэт.
+  musicVolume = 1,
+  // Төгсгөлийн CTA (outro) дээр хөгжмийг хэд дахин чангаруулах. 1 = өөрчлөхгүй.
+  musicOutroBoost = 1,
   // muted: кадрыг PNG дараалал болгон зурах үед дууг хасна. Хуучин macOS дээр
   // Remotion-ийн ffmpeg аудио файл уншиж чаддаггүй тул дууг дараа нь системийн
   // ffmpeg-ээр холино (reel/scripts/render.js, --png-seq).
@@ -207,13 +216,22 @@ export default function Dialogue({
 
   const outroStart = dialogueEnd;
 
-  // Хөгжмийн хэмжээ кадр тутамд. "duck" мөр дээр 0.2 секундэд унаж, дараагийн
-  // мөрөөс эргэж мандана. Ингэснээр "хөгжим гэнэт зогсох" эффект гарна.
-  const bedBase = hasVoice ? 0.3 : 0.55;
+  // Хөгжмийн хэмжээ кадр тутамд.
+  //   "duck" мөр дээр 0.2 секундэд ГЭНЭТ унана: хошин нам гүм үүснэ.
+  //   Дараагийн мөрөөс 1.4 секундэд АЖМААР эргэж мандана. Хурдан эргэж ирвэл
+  //   дуу дахиад эхнээсээ эхэлсэн мэт сонсогддог.
+  //   Төгсгөлийн CTA (outro) дээр musicOutroBoost дахин чангарна.
+  const bedBase = (hasVoice ? 0.3 : 0.55) * musicVolume;
+  const boostFrames = Math.round(0.9 * fps);
   const bedVolume = (f) => {
     const i = tl.findIndex((l) => f >= l.start && f < l.end);
-    const d = envelope(lines, tl, i, f, fps, 'duck', 0.2);
-    return Number((bedBase * (1 - d * 0.95)).toFixed(3));
+    const d = envelope(lines, tl, i, f, fps, 'duck', 0.2, 1.4);
+    let boost = 1;
+    if (musicOutroBoost !== 1 && f >= outroStart) {
+      const k = Math.min(1, (f - outroStart) / boostFrames);
+      boost = 1 + (musicOutroBoost - 1) * (k * k * (3 - 2 * k));
+    }
+    return Number((bedBase * boost * (1 - d * 0.95)).toFixed(3));
   };
 
   // "duck" эхэлсэн ЯГ тэр хором дээр нэг вүүш: хөгжим зогссон нь санамсаргүй

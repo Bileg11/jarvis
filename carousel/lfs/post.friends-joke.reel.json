@@ -20,7 +20,7 @@
   "reel": {
     "scene": "city",
     "hud": "НАЙЗУУД",
-    "music": "audio/bed-festive.wav",
+    "music": "audio/song-ariunaa.wav",
     "lines": [
       {
         "who": "A",
@@ -96,6 +96,8 @@
       "title": "Шанхайн шинэ жил. Найзаа ав, замдаа гар.",
       "sub": "lfsshanghai.com",
       "showScene": true
-    }
+    },
+    "musicVolume": 1.45,
+    "musicOutroBoost": 1.7
   }
 }

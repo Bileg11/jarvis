@@ -56,7 +56,7 @@ function macOsTooOld() {
 
 function ensureAudio() {
   const dir = path.join(REEL, 'public', 'audio');
-  const need = ['bed.wav', 'bed-festive.wav', 'pop.wav', 'whoosh.wav'];
+  const need = ['bed.wav', 'bed-festive.wav', 'bed-jingle.wav', 'pop.wav', 'whoosh.wav'];
   if (need.every((f) => fs.existsSync(path.join(dir, f)))) return;
   console.log('Дууны файл үүсгэж байна...');
   const r = spawnSync(process.execPath, [path.join(REEL, 'scripts', 'make-audio.js')], { stdio: 'inherit' });
@@ -164,7 +164,24 @@ function main() {
   ensureDeps();
   ensureAudio();
 
-  const { scene, hud, lines, outro, music } = post.reel;
+  let { scene, hud, lines, outro, music, musicVolume, musicOutroBoost } = post.reel;
+
+  // Арын хөгжим байхгүй бол дуугүй видео гаргахын оронд энд зогсоно.
+  // Зохиогчийн эрхтэй дуу нь git-д ордоггүй (carousel/.gitignore) тул
+  // энэ репог өөр компьютер дээр сэргээхэд тэр файл байхгүй байж болно.
+  if (music) {
+    const musicFile = path.join(REEL, 'public', music);
+    if (!fs.existsSync(musicFile)) {
+      console.warn(
+        `\nАНХААР: "${music}" олдсонгүй.\n` +
+          '  Энэ нь git-д ордоггүй дуу байж магадгүй (зохиогчийн эрхтэй файлуудыг\n' +
+          '  санаатайгаар оруулдаггүй). Оронд нь audio/bed-jingle.wav хэрэглэнэ.\n' +
+          `  Өөрийн дууг ${path.relative(ROOT, path.dirname(musicFile))}/ дотор тавь.\n`,
+      );
+      music = 'audio/bed-jingle.wav';
+    }
+  }
+
   const frames = totalFrames(lines, FPS);
   const seconds = frames / FPS;
   if (seconds < 10 || seconds > 32) {
@@ -182,6 +199,8 @@ function main() {
     JSON.stringify({
       scene, hud, lines, outro,
       ...(music ? { music } : {}),
+      ...(musicVolume ? { musicVolume } : {}),
+      ...(musicOutroBoost ? { musicOutroBoost } : {}),
       brand: post.meta.brand ?? 'lfsshanghai.com',
       // PNG дараалал зурах үед Remotion дуу уншихгүй. Дууг дараа нь холино.
       muted: pngSeq,

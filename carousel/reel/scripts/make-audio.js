@@ -186,8 +186,102 @@ function makeFestiveBed(seconds = 35) {
     const jingle = hp * jingleEnv * accent * 0.26;
 
     /* --- холих --- */
+    // 0.8: хонх сонсогдохуйц байх ёстой. Энэ утгыг багасгавал арын хөгжим
+    // дахиад л алга болно. Оргил нь 0.53 орчим тул таслагдахгүй.
     const fade = Math.min(1, t / 1.5, (seconds - t) / 1.5);
-    out[i] = (pad * 0.2 * swell + lead + jingle) * 0.2 * Math.max(0, fade);
+    out[i] = (pad * 0.2 * swell + lead + jingle) * 0.8 * Math.max(0, fade);
+  }
+  return out;
+}
+
+/**
+ * ТАНИХАД ХЯЛБАР шинэ жилийн ая: "Jingle Bells".
+ *
+ * ЗОХИОГЧИЙН ЭРХ: энэ аяыг James Lord Pierpont 1857 онд бичсэн тул аль эрт
+ * олон нийтийн өмч болсон. Хамгаалагдсан зүйл нь тодорхой нэг ХӨГЖМИЙН
+ * БИЧЛЭГ (Frank Sinatra-гийнх гэх мэт), харин АЯ нь чөлөөтэй. Тиймээс
+ * доорх шиг өөрсдөө ноот нь тоглуулахад Instagram-ын зохиогчийн эрхийн
+ * шалгуурт унахгүй. Татсан дуу хэрэглэвэл л асуудал үүснэ.
+ */
+function makeJingleBed(seconds = 35) {
+  const n = Math.round(seconds * RATE);
+  const out = new Float32Array(n);
+
+  const BPM = 96;
+  const beat = 60 / BPM;
+  const eighth = beat / 2;
+  const bar = beat * 4;
+
+  // До мажор. [хагас тон A4-ээс, урт найман хуваалтаар]
+  // C5=3 D5=5 E5=7 F5=8 G5=10
+  const E = 7, G = 10, C = 3, D = 5, F = 8;
+  const tune = [
+    // "Jingle bells, jingle bells, jingle all the way"
+    [E, 2], [E, 2], [E, 4],
+    [E, 2], [E, 2], [E, 4],
+    [E, 2], [G, 2], [C, 3], [D, 1], [E, 8],
+    // "Oh what fun it is to ride in a one horse open sleigh"
+    [F, 2], [F, 2], [F, 3], [F, 1],
+    [F, 2], [E, 2], [E, 2], [E, 1], [E, 1],
+    [E, 2], [D, 2], [D, 2], [E, 2],
+    [D, 4], [G, 4],
+  ];
+
+  // Нэг мөрт 8 найман хуваалт. Аккорд мөр тутамд солигдоно.
+  const C3 = [-21, -17, -14], F2 = [-28, -24, -21], G2 = [-26, -22, -19];
+  const barChords = [C3, C3, C3, C3, F2, C3, G2, C3];
+
+  const hits = [];
+  let cursor = 0;
+  for (const [semi, len] of tune) {
+    hits.push({ start: cursor * eighth, dur: len * eighth, semi });
+    cursor += len;
+  }
+  const phrase = cursor * eighth;
+
+  function bell(freq, age) {
+    const env = Math.exp(-2.8 * age);
+    return (
+      Math.sin(2 * Math.PI * freq * age) * 0.6 +
+      Math.sin(2 * Math.PI * freq * 2 * age) * 0.22 +
+      Math.sin(2 * Math.PI * freq * 3.01 * age) * 0.1
+    ) * env;
+  }
+
+  let hp = 0;
+  let prevNoise = 0;
+
+  for (let i = 0; i < n; i++) {
+    const t = i / RATE;
+
+    /* дэвсгэр аккорд */
+    const bi = Math.floor(t / bar) % barChords.length;
+    const inBar = (t % bar) / bar;
+    const swell = Math.sin(Math.PI * inBar) * 0.5 + 0.5;
+    let pad = 0;
+    for (const st of barChords[bi]) {
+      pad += Math.sin(2 * Math.PI * note(st) * t) * 0.3;
+      pad += Math.sin(2 * Math.PI * note(st) * 2 * t) * 0.07;
+    }
+
+    /* аялгуу */
+    const inPhrase = t % phrase;
+    let lead = 0;
+    for (const h of hits) {
+      const age = inPhrase - h.start;
+      if (age >= 0 && age < h.dur + 0.45) lead += bell(note(h.semi + 12), age) * 0.32;
+    }
+
+    /* чаргын хонх */
+    const sinceHit = t % eighth;
+    const accent = Math.floor(t / eighth) % 2 === 0 ? 1 : 0.6;
+    const noise = Math.random() * 2 - 1;
+    hp = 0.86 * (hp + noise - prevNoise);
+    prevNoise = noise;
+    const jingle = hp * Math.exp(-26 * sinceHit) * accent * 0.22;
+
+    const fade = Math.min(1, t / 1.2, (seconds - t) / 1.2);
+    out[i] = (pad * 0.18 * swell + lead + jingle) * 0.8 * Math.max(0, fade);
   }
   return out;
 }
@@ -226,6 +320,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const files = [
   ['bed.wav', makeBed()],
   ['bed-festive.wav', makeFestiveBed()],
+  ['bed-jingle.wav', makeJingleBed()],
   ['pop.wav', makePop()],
   ['whoosh.wav', makeWhoosh()],
 ];
