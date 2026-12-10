@@ -25,6 +25,7 @@ jobs:
       - name: Run Jarvis briefing
         env:
           GITHUB_TOKEN:              ${{ secrets.GITHUB_TOKEN }}
+          GEMINI_API_KEY:            ${{ secrets.GEMINI_API_KEY }}
           FIREBASE_SERVICE_ACCOUNT:  ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           USER_UID:                  ${{ secrets.USER_UID }}
           TELEGRAM_BOT_TOKEN_JARVIS: ${{ secrets.TELEGRAM_BOT_TOKEN_JARVIS }}

@@ -13,8 +13,6 @@ env:
 jobs:
   intel:
     runs-on: ubuntu-latest
-    permissions:
-      models: read            # GitHub Models (gpt-4o-mini)
     steps:
       - uses: actions/checkout@v4
 
@@ -29,6 +27,7 @@ jobs:
         env:
           GITHUB_TOKEN:             ${{ secrets.GITHUB_TOKEN }}
           TAVILY_KEY:               ${{ secrets.TAVILY_KEY }}
+          GEMINI_API_KEY:           ${{ secrets.GEMINI_API_KEY }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           USER_UID:                 ${{ secrets.USER_UID }}
         run: node scripts/intel-worker.js

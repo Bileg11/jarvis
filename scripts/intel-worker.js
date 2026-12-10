@@ -120,7 +120,7 @@ async function main() {
 
 Товч, конкрет байлга.`;
 
-  // gpt-4o-mini
+  // Gemini (ai.js)
   const message = await ask({
     system: 'Та JARVIS — Билэгийн хувийн AI туслах. Монголоор хариулна уу.',
     prompt, max_tokens: 1200, temperature: 0.6,
