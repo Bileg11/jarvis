@@ -43,7 +43,7 @@ const TG_CHAT    = process.env.TELEGRAM_ID;   // cron job-д ашиглана
 const UID        = process.env.USER_UID;       // cron job-д ашиглана (default)
 const GEMINI_KEY = process.env.GEMINI_API_KEY;
 // gemini-2.0-flash нь хаагдсан (404) тул шинэ flash руу. GEMINI_MODEL_TG-оор солиж болно.
-const GEMINI_MODEL_TG = process.env.GEMINI_MODEL_TG || 'gemini-flash-latest';
+const GEMINI_MODEL_TG = process.env.GEMINI_MODEL_TG || 'gemini-2.5-flash';
 const GEMINI_URL = GEMINI_KEY
   ? `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL_TG}:generateContent?key=${GEMINI_KEY}`
   : null;

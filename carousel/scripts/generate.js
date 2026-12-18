@@ -22,7 +22,6 @@ const ROOT = path.resolve(__dirname, '..');
 const API_KEY = process.env.GEMINI_API_KEY;
 const MODELS = [
   process.env.GEMINI_MODEL,
-  'gemini-2.0-flash',
   'gemini-2.5-flash',
   'gemini-flash-latest',
 ].filter(Boolean);
