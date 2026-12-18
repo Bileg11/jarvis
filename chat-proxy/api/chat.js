@@ -118,7 +118,9 @@ async function tryGemini(body) {
       if (Date.now() > DEADLINE) break;
       try {
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
-        const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payloadFor(model) });
+        // Нэг дуудлага гацвал бүх хугацааг идэхгүйн тулд дуудлага бүрт хязгаар
+        const left = Math.max(3000, Math.min(25000, DEADLINE - Date.now()));
+        const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payloadFor(model), signal: AbortSignal.timeout(left) });
         const d = await r.json();
         if (r.ok) {
           const parts = d.candidates?.[0]?.content?.parts || [];
