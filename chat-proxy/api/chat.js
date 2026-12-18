@@ -21,9 +21,12 @@
 const SKIP_MODEL = /embedding|aqa|image|tts|transcribe|live|lyria|banana|veo|imagen|deep-research|customtools|omni/;
 const FALLBACK = { pro: ['gemini-pro-latest', 'gemini-2.5-pro'], flash: ['gemini-flash-latest', 'gemini-2.5-flash'] };
 let MODEL_CACHE = null;   // бүх боломжит моделийн түүхий жагсаалт
-// Квот дууссан моделийг нэг удаа тэмдэглээд, тухайн ажиллалтын туршид
-// дахин оролдохгүй — эс бөгөөс дуудлага бүр 20+ секунд дэмий хүлээнэ.
-const EXHAUSTED = new Set();
+// Квот дууссан (429) моделийг 10 минут алгасна — эс бөгөөс дуудлага бүр
+// 20+ секунд дэмий хүлээнэ. Өмнө нь үүрд алгасдаг байсан тул халуун Vercel
+// функц минутын хязгаарт нэг хүрмэгц сайн моделиудаа бүр мөсөн орхидог байв.
+// 404 (энэ түлхүүрт байхгүй модель) бол үүрд.
+const EXHAUSTED = new Map();   // model → хэзээ хүртэл алгасах (ms)
+const isExhausted = m => { const t = EXHAUSTED.get(m); if (t === undefined) return false; if (Date.now() < t) return true; EXHAUSTED.delete(m); return false; };
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -112,7 +115,7 @@ async function tryGemini(body) {
   let last = 'тодорхойгүй';
   const trail = [];   // модель бүрийн үр дүн — оношлоход
   for (const model of models) {
-    if (EXHAUSTED.has(model)) continue;
+    if (isExhausted(model)) continue;
     if (Date.now() > DEADLINE) { last = 'цаг дууслаа: ' + last; break; }
     for (let attempt = 0; attempt < 2; attempt++) {
       if (Date.now() > DEADLINE) break;
@@ -134,7 +137,8 @@ async function tryGemini(body) {
         last = `${model} → ${r.status}: ${msg.slice(0, 120)}`;
         trail.push(last);
         // 404 = энэ түлхүүрт боломжгүй модель, 429+quota = квот дууссан
-        if (r.status === 404 || (r.status === 429 && /quota/i.test(msg))) { EXHAUSTED.add(model); break; }
+        if (r.status === 404) { EXHAUSTED.set(model, Infinity); break; }
+        if (r.status === 429 && /quota/i.test(msg)) { EXHAUSTED.set(model, Date.now() + 10 * 60000); break; }
         if (r.status === 503 || r.status === 429) { await sleep(900); continue; }
         break;     // бусад алдаанд дараагийн модель рүү
       } catch (e) { last = `${model}: ${e.message}`; await sleep(500); }
