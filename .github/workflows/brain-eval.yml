@@ -12,10 +12,6 @@ on:
       compare:
         description: 'main дээрх хуучин тархитай харьцуулах уу (true/false)'
         default: 'false'
-  # TEMP: PR #8-ийн тестэд. Merge хийхээс өмнө устгана.
-  push:
-    branches: [claude/jarvis-brain]
-    paths: ['scripts/brain-eval.js', 'jarvis-brain.js', 'chat-proxy/api/chat.js', '.github/workflows/brain-eval.yml']
 
 jobs:
   eval:
