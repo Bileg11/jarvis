@@ -15,9 +15,16 @@
  * жагсаалтаас сонгох + retry + өөр модель рүү шилжих). Энд түүнийг
  * serverless-д тохируулж хөрвүүлэв.
  *
- * ГОЛ ЗӨРӨӨ: Vercel-ийн функц ~10 секундын дараа тасардаг тул ai.js-ийн
- * өгөөмөр retry (6 модель × 3 оролдлого × 4-12с хүлээлт) ТОХИРОХГҮЙ.
- * Оронд нь `budgetMs` хугацааны төсөв барина — төсөв дуусмагц шууд буцна.
+ * ГОЛ ЗӨРӨӨ: ai.js-ийн өгөөмөр retry (6 модель × 3 оролдлого × 4-12с хүлээлт)
+ * serverless-д хэт урт тул `budgetMs` хугацааны төсөв барина.
+ *
+ * 2026-12-19 ЗАСВАР (бот өдөр бүр "⚠️ AI үйлчилгээ хариу алдаатай" гэж байсан):
+ *   · Хэмжилтээр gemini-3.5..3.8-flash, gemini-flash-latest 60+ сек гацаж эсвэл
+ *     503 буцааж байв. Жагсаалтын эхэнд эдгээр байсан тул бүх оролдлого тасардаг.
+ *   · 3 пост (2500 токен) бичихэд ажилладаг модель ч ~13 сек зарцуулдаг, харин
+ *     хуучин төсөв 8 сек, нэг оролдлого 4 сек байсан → ҮРГЭЛЖ "төсөв дууслаа".
+ *   Засвар: найдвартай моделийг (PREFERRED) түрүүлж оролдоно, урт дуудлагад
+ *   том төсөв өгнө. Vercel fluid compute-ийн функц 300 сек хүртэл ажиллана.
  *
  * Модулийн хүрээний кеш (ALL / EXHAUSTED) нь халуун (warm) invocation
  * хооронд хадгалагдана — моделийн жагсаалтыг дуудлага бүрт дахин татахгүй.
@@ -45,6 +52,12 @@ function rank(name, tier) {
   const explicit = m ? 50000 : 0;
   return fit * 100000 + explicit + ver * 10 + stable;
 }
+
+// Хэмжилтээр тогтвортой ажилласан моделиуд — жагсаалтад байвал ЭХЭНД оролдоно.
+const PREFERRED = {
+  pro:   [],
+  flash: ['gemini-2.5-flash', 'gemini-3-flash-preview'],
+};
 
 const FALLBACK = {
   pro:   ['gemini-pro-latest',   'gemini-2.5-pro'],
@@ -76,10 +89,11 @@ async function allModels(key, deadline) {
 
 async function pickModels(key, tier, deadline, n) {
   if (process.env.GEMINI_MODEL) return [process.env.GEMINI_MODEL];
-  const all  = await allModels(key, deadline);
-  const list = all.map(name => ({ name, r: rank(name, tier) }))
-    .filter(x => x.r !== null).sort((a, b) => b.r - a.r)
-    .slice(0, n).map(x => x.name);
+  const all    = await allModels(key, deadline);
+  const ranked = all.map(name => ({ name, r: rank(name, tier) }))
+    .filter(x => x.r !== null).sort((a, b) => b.r - a.r).map(x => x.name);
+  const pref   = (PREFERRED[tier] || []).filter(m => !all.length || all.includes(m));
+  const list   = [...pref, ...ranked.filter(m => !pref.includes(m))].slice(0, n);
   return list.length ? list : (FALLBACK[tier] || FALLBACK.flash);
 }
 
@@ -111,7 +125,7 @@ async function askGemini(opt = {}) {
   // Оролдлого бүрийн дээд хугацаа. Нийт төсвөөр нь тасалбал ГАЦСАН нэг
   // хүсэлт төсвийг бүхэлд нь зоож, өөр модель рүү шилжих зай үлдэхгүй.
   const perTry   = opt.perTryMs ?? 4000;
-  const models   = await pickModels(key, tier, deadline, 3);
+  const models   = await pickModels(key, tier, deadline, 4);
 
   const bodyFor = (model) => {
     const isFlash = /flash/.test(model);
