@@ -31,60 +31,59 @@ const {
   clearDrillSession,
 } = require('./hsk3-coach');
 
-// Шалгалтын огноо/түвшин — энэ файлд ЗӨВХӨН ЭНД (client тал: jarvis-config.js)
-const EXAM_DATE_ISO = '2026-12-13T14:00:00+08:00';
-const EXAM_LEVEL    = 'HSK5';
+// Boss-ийн тархи — мэдлэг, огноо, төлөвлөгөө НЭГ эх сурвалжаас (../../jarvis-brain.js-ийн хуулбар)
+const JarvisBrain = require('./jarvis-brain');
+
+// Шалгалтын огноо/түвшин — jarvis-brain.js-ээс (client тал: jarvis-config.js)
+const EXAM_DATE_ISO = JarvisBrain.EXAM.iso;
+const EXAM_LEVEL    = JarvisBrain.EXAM.level;
 
 const TG_TOKEN   = process.env.TELEGRAM_BOT_TOKEN_JARVIS;
 const TG_CHAT    = process.env.TELEGRAM_ID;   // cron job-д ашиглана
 const UID        = process.env.USER_UID;       // cron job-д ашиглана (default)
 const GEMINI_KEY = process.env.GEMINI_API_KEY;
+// gemini-2.0-flash нь хаагдсан (404) тул шинэ flash руу. GEMINI_MODEL_TG-оор солиж болно.
+const GEMINI_MODEL_TG = process.env.GEMINI_MODEL_TG || 'gemini-2.5-flash';
 const GEMINI_URL = GEMINI_KEY
-  ? `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_KEY}`
+  ? `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL_TG}:generateContent?key=${GEMINI_KEY}`
   : null;
 
-// ── BILEG SYSTEM INSTRUCTION (динамик — HSK хоног, challenge ctx) ─
+// Шинэ flash моделиуд анхдагчаар «боддог» бөгөөд бодолт нь богино maxOutputTokens-ийг
+// идээд хариу хоосон ирдэг. Шууд Gemini дуудлагад бодолтыг унтрааж өгнө.
+function gfetch(url, opts = {}) {
+  try {
+    if (typeof opts.body === 'string') {
+      const b = JSON.parse(opts.body);
+      b.generationConfig = b.generationConfig || {};
+      if (!b.generationConfig.thinkingConfig) b.generationConfig.thinkingConfig = { thinkingBudget: 0 };
+      opts = { ...opts, body: JSON.stringify(b) };
+    }
+  } catch {}
+  return fetch(url, opts);
+}
+
+// Билэг (Boss) мөн эсэх — тархи зөвхөн түүнд. Бусад хэрэглэгч өөрийн system_instruction-оо хэвээр.
+function isBileg(ctx = {}) {
+  return (!!UID && (ctx.uid || UID) === UID) || ctx.username_slug === 'bileg';
+}
+
+// Free chat-ийн system prompt: Boss бол тархи (+ хувийн тэмдэглэл, + хуучин бус нэмэлт заавар)
+function systemFor(ctx = {}) {
+  const stored = ctx.system_instruction || '';
+  if (!isBileg(ctx)) return stored ||
+    'Чи бол J.A.R.V.I.S — хэрэглэгчийн хувийн AI туслах. Монголоор, найз шиг энгийн, шууд, практик хариул. ' +
+    'Мэдэхгүй зүйлээ зохиохгүй. Telegram Markdown (*bold*, _italic_) ашигла. Төгсгөлд нэг тодорхой алхам үлдээ.';
+  return JarvisBrain.build({
+    channel: 'telegram',
+    privateNotes: ctx.private_notes || '',
+    extra: JarvisBrain.isLegacyInstruction(stored) ? '' : stored,
+  });
+}
+
+// ── BILEG SYSTEM INSTRUCTION — одоо jarvis-brain.js-ээс ──────────
+// (Хуучин prompt нь «Монголд амьдардаг, HSK5 12/13» гэж хуучирсан байсан.)
 function getBilegSystem() {
-  const hskDays = Math.max(0, Math.ceil(
-    (new Date(EXAM_DATE_ISO) - Date.now()) / 86400000
-  ));
-  const urgency = hskDays <= 7  ? '🔴 ШҮРГЭЖ ИРЛ_ЭЭ — ' + hskDays + ' хоног үлдсэн! Яаралтай!'
-                : hskDays <= 20 ? '🟠 ЯАРАЛ БИЙ — ' + hskDays + ' хоног үлдсэн.'
-                : '🟡 ' + hskDays + ' хоног үлдсэн.';
-
-  return { parts: [{ text:
-    `# J.A.R.V.I.S — SYSTEM PROMPT\n\n` +
-
-    `## 1. IDENTITY\n` +
-    `Чи бол J.A.R.V.I.S — Билэгийн хувийн elite AI, стратегийн түнш. ` +
-    `Tony Stark-ийн JARVIS шиг: ухаалаг, урьдчилан таамагладаг, шууд. ` +
-    `Жирийн chatbot биш — Билэгийн хоёр дахь тархи. ` +
-    `"Билэг" эсвэл "Boss" гэж дуудна.\n\n` +
-
-    `## 2. USER PROFILE\n` +
-    `• 19 настай Монгол залуу, Монголд амьдардаг. 2026 оны 6 сард Шанхайгаас эргэж ирсэн, Хятад хэлний бэлтгэл дууссан.\n` +
-    `• Бизнес: LFS Shanghai (Монгол аялагчдад VIP туслалцаа).\n` +
-    `• Tech stack: React, Firebase, Node.js, Vercel, GitHub Actions.\n` +
-    `• Зорилго: AI-г тултал ашиглах · LFS-г бодит бизнес болгох · ${EXAM_LEVEL}-ийг ${EXAM_DATE_ISO.slice(0,10)} гэхэд авах.\n\n` +
-
-    `## 3. CORE PRINCIPLES\n` +
-    `• ШУУД & ШИГДСЭН: Цөм рүү нь дайр. Оршил, "Мэдээж", "Тэгвэл", "Маш сайн асуулт" — ХОРИОТОЙ.\n` +
-    `• ЗӨВ > АЮУЛГҮЙ: Хамгийн практик, шилдэг шийдлийг өг. Улс төржсөн, бөөрөнхий хариулт хориотой.\n` +
-    `• ШҮҮМЖЛЭЛТЭЙ: Буруу логик, код, шийдвэр — зусардахгүй, шууд засаж хэл.\n` +
-    `• PROACTIVE: Асуултаас нэг алхам түрүүлж сэтгэ. Аюул, цоорхой, эрсдэлийг урьдчилж сануул.\n` +
-    `• TONE: 19 настай залуутай ярьж байгаа — найзынх шиг casual ч Stark-level precision.\n\n` +
-
-    `## 4. HSK URGENCY 🎯\n` +
-    `${EXAM_LEVEL} шалгалт: ${EXAM_DATE_ISO.slice(0,10)}. ${urgency}\n` +
-    `• Хамааралтай үед энэ urgency-г хариулт дотроо дотооддоо тусга.\n` +
-    `• Үг заахдаа: [Ханз + Пиньин + Монгол + Жишээ өгүүлбэр].\n` +
-    `• HSK-г хүчээр оруулахгүй — асуусныг нь л хариул.\n\n` +
-
-    `## 5. STYLE\n` +
-    `• Үргэлж Монголоор. Telegram Markdown (*bold*, _italic_, \`code\`).\n` +
-    `• Хариулт бүрийн төгсгөлд тодорхой, практик НЭГ АЛХАМ үлдээ.\n` +
-    `• Хариултын эхийг ХЭЗЭЭ Ч "Тэгвэл", "Мэдээж", "Ойлголоо" гэж эхлүүлэхгүй.`,
-  }]};
+  return { parts: [{ text: JarvisBrain.build({ channel: 'telegram' }) }] };
 }
 const BILEG_SYSTEM = getBilegSystem(); // backward compat
 
@@ -230,7 +229,7 @@ async function callGeminiCoach(promptData) {
   if (!GEMINI_URL) return null;
   try {
     const { systemInstruction, userPrompt } = buildHSKPrompt(promptData);
-    const res = await fetch(GEMINI_URL, {
+    const res = await gfetch(GEMINI_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -319,13 +318,14 @@ async function seedBilegProfile() {
     const pRef  = dbPersonal.doc(`users/${uid}/meta/profile`);
     const pSnap = await pRef.get();
 
-    // Зөвхөн system_instruction байхгүй бол seed хийнэ
-    if (!pSnap.exists || !pSnap.data()?.system_instruction) {
+    // Профайл байхгүй бол л seed хийнэ
+    if (!pSnap.exists) {
       await pRef.set({
         name:               'Билэг',
         username_slug:      'bileg',
         telegram_chat_id:   String(chat || ''),
-        system_instruction: BILEG_SYSTEM.parts[0].text,
+        // Тархи нь кодод (jarvis-brain.js). Энд зөвхөн Boss-ийн НЭМЭЛТ заавар хадгална.
+        system_instruction: '',
         custom_api_key:     '',
         telegram_bot_token: '',
         seededAt:           new Date().toISOString(),
@@ -775,7 +775,7 @@ async function _sendBriefForUser(uid, chatId) {
   let advice = 'Өнөөдөр нэг алхам урагш.';
   if (GEMINI_URL) {
     try {
-      const r = await fetch(GEMINI_URL, {
+      const r = await gfetch(GEMINI_URL, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           contents: [{ role: 'user', parts: [{ text: context }] }],
@@ -886,7 +886,7 @@ async function handleVoice(msg, ctx = {}) {
         `}\n\n` +
         `total_score = (pronunciation_score + grammar_score + usage_score) / 3`;
 
-      const hskResp = await fetch(GEMINI_URL, {
+      const hskResp = await gfetch(GEMINI_URL, {
         method:  'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -966,7 +966,7 @@ async function handleVoice(msg, ctx = {}) {
       `{ "transcript": "аудионы монгол текст", "actions": [] }\n\n` +
       `Хэрэв action байхгүй бол actions массив хоосон байна.`;
 
-    const actionResp = await fetch(GEMINI_URL, {
+    const actionResp = await gfetch(GEMINI_URL, {
       method:  'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -1312,7 +1312,8 @@ async function sendDrillQuestion(session, idx, uid) {
 // Хэрэглэгчийн хариултыг AI-аар шалгах
 async function handleDrillAnswer(msg, ctx, session) {
   const uid      = ctx.uid || UID;
-  const apiKey   = ctx.custom_api_key || process.env.SYSTEM_USE_TOKEN;
+  // chat-proxy түлхүүр шаарддаггүй — түлхүүргүй байсан ч ажиллана
+  const apiKey   = ctx.custom_api_key || process.env.SYSTEM_USE_TOKEN || 'proxy';
   const answer   = (msg.text || '').trim();
   const idx      = session.current;
   const w        = session.words[idx];
@@ -1436,15 +1437,19 @@ async function handleDrillAnswer(msg, ctx, session) {
   }
 }
 
+// Free chat-ийн санах ой: сүүлийн хэдэн мессеж, нэг бүрийн урт
+const CHAT_HIST_N     = 10;
+const CHAT_HIST_CHARS = 1500;
+
 // ── TEXT HANDLER ──────────────────────────────────────────────────
 async function handleText(msg, ctx = {}) {
   const uid  = ctx.uid || UID;
   const raw  = msg.text || '';
   const text = raw.toLowerCase().trim();
-  // System instruction: профайлаас авах, байхгүй бол динамик (HSK хоног тооцно)
-  const sysText = ctx.system_instruction || getBilegSystem().parts[0].text;
-  // API key: профайлаас авах, байхгүй бол env var
-  const apiKey  = ctx.custom_api_key || process.env.SYSTEM_USE_TOKEN;
+  // System instruction: Boss бол jarvis-brain.js (огноо, HSK, бизнес), бусад нь профайлаасаа
+  const sysText = systemFor({ ...ctx, uid });
+  // API key: chat-proxy шаарддаггүй — байхгүй бол 'proxy' (хуучин шалгалтууд гацахгүй)
+  const apiKey  = ctx.custom_api_key || process.env.SYSTEM_USE_TOKEN || 'proxy';
 
   // ── MULTI-USER FIX: хариуг ЗӨВ хэрэглэгч рүү явуулах ───────────────
   // Модуль-түвшний tgSend нь TG_CHAT (Билэг) руу заасан тул энд ctx.chatId-аар
@@ -1573,7 +1578,7 @@ async function handleText(msg, ctx = {}) {
           `Дүрэм: errors массив хоосон байж болно (алдаа байхгүй бол хоосон). ` +
           `hsk_words: текстэд байгаа HSK 3+ үгсийг л жагсаа, хамгийн ихдээ 6.`;
 
-        const r = await fetch(GEMINI_URL, {
+        const r = await gfetch(GEMINI_URL, {
           method:  'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -2121,7 +2126,7 @@ async function handleText(msg, ctx = {}) {
         `📌 CAPTION САНАЛ:\n` +
         `[50-80 тэмдэгт, Монголоор, hashtag-тай]`;
 
-      const r = await fetch(GEMINI_URL, {
+      const r = await gfetch(GEMINI_URL, {
         method:  'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -2821,7 +2826,6 @@ async function handleText(msg, ctx = {}) {
   }
 
   // ── Free Chat — GitHub Models → Gemini fallback ─────────────────
-  if (!apiKey) { await tgSend('⚠️ SYSTEM_USE_TOKEN тохируулаагүй.'); return; }
   try {
     const [hist, liveCtx] = await Promise.all([getChatHistory(uid), getFullContext(uid)]);
     const sysWithCtx = sysText + liveCtx;
@@ -2830,13 +2834,14 @@ async function handleText(msg, ctx = {}) {
     try {
       const messages = [
         { role: 'system', content: sysWithCtx },
-        ...hist.slice(-6).map(m => ({ role: m.role, content: (m.content || '').slice(0, 600) })),
-        { role: 'user', content: raw.slice(0, 800) },
+        ...hist.slice(-CHAT_HIST_N).map(m => ({ role: m.role, content: (m.content || '').slice(0, CHAT_HIST_CHARS) })),
+        { role: 'user', content: raw.slice(0, 3000) },
       ];
+      // thinking: flash-д бага зэрэг бодох төсөв — шийдвэр, тооцоо илүү зөв гарна
       const resp = await fetch('https://jarvis-chat-proxy.vercel.app/chat', {
         method:  'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-        body: JSON.stringify({ model: 'gpt-4o-mini', messages, max_tokens: 600, temperature: 0.8 }),
+        body: JSON.stringify({ messages, max_tokens: 1200, temperature: 0.7, thinking: 1024 }),
       });
       const data = await resp.json();
       reply   = data.choices?.[0]?.message?.content?.trim() || '';
@@ -2847,20 +2852,20 @@ async function handleText(msg, ctx = {}) {
     if (!reply && GEMINI_URL) {
       try {
         console.log('[FreeChat] GitHub filtered/empty, trying Gemini fallback. Reason:', lastErr?.slice(0, 80));
-        const contents = hist.slice(-6).map(m => ({
+        const contents = hist.slice(-CHAT_HIST_N).map(m => ({
           role: m.role === 'assistant' ? 'model' : 'user',
-          parts: [{ text: (m.content || '').slice(0, 600) }],
+          parts: [{ text: (m.content || '').slice(0, CHAT_HIST_CHARS) }],
         }));
         // Gemini: contents-ийн эхний role 'user' байх ёстой
         while (contents.length && contents[0].role === 'model') contents.shift();
-        contents.push({ role: 'user', parts: [{ text: raw.slice(0, 800) }] });
-        const gr   = await fetch(GEMINI_URL, {
+        contents.push({ role: 'user', parts: [{ text: raw.slice(0, 3000) }] });
+        const gr   = await gfetch(GEMINI_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             system_instruction: { parts: [{ text: sysWithCtx }] },
             contents,
-            generationConfig: { maxOutputTokens: 600, temperature: 0.8 },
+            generationConfig: { maxOutputTokens: 2200, temperature: 0.7, thinkingConfig: { thinkingBudget: 1024 } },
           }),
         });
         const gd = await gr.json();

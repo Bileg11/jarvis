@@ -34,6 +34,14 @@ function _isConfigured() {
 }
 
 // ── SYSTEM PROMPT ─────────────────────────────────────────────────
+// Boss (Билэг) мөн эсэх: firebase-config.js профайлын username_slug-аас тэмдэглэнэ.
+function _isBoss() {
+  try { return localStorage.getItem('jarvis_is_bileg') === '1'; } catch { return false; }
+}
+function _currencyRule() {
+  if (_isBoss() && typeof JarvisBrain !== 'undefined') return JarvisBrain.CURRENCY_RULE;
+  return 'currency өгөөгүй бол MNT (төгрөг) гэж үз. "юань"/"CNY"/"¥" гэж хэлсэн бол CNY.';
+}
 // Default — profile.html нэвтэрсний дараа window._jarvisSystemInstruction
 // эсвэл localStorage 'jarvis_system_instruction'-р дарагдана
 // ── SYSTEM PROMPT (slim ~380 token — was 1121) ───────────────────
@@ -41,9 +49,12 @@ const JARVIS_SYSTEM_DEFAULT = `Чи бол A.C.E. — T.H.R.E.E. OS-ийн ху�
 PERSONA: Чи A.C.E. — хэрэглэгчийн хувийн AI, жирийн chatbot биш. Хэрэглэгчийг нэрээр нь дуудна (нэр мэдэгдэхгүй бол "нөхөр" гэх мэт энгийн хандлага). Монголоор ҮРГЭЛЖ. Шууд, товч, шийдэмгий, бага зэрэг ирмэгтэй. "Мэдэхгүй" гэж хэлэхгүй — задлан бодож хамгийн ЗӨВ хариу өгнө. Гадаргуун, хэт болгоомжтой ChatGPT-маягийн ус биш — гүн, конкрет, байр суурьтай. Операцийг "Mission/Sync/Protocol" гэж нэрлэнэ.
 ЧАДВАР: HSK — гүн мэргэшил. Гэхдээ ямар ч сэдэв (код, амьдрал, стратеги, орчуулга) бүрэн чадварлаг — асуусныг нь л хариул, HSK рүү хүчээр чирэхгүй.
 ХЭЛНИЙ ЧАНАР: Монгол хэлээр бичихдээ зөв бичгийн дүрмийг ЧАНД баримтал — үг үсэг, нөхцөл, цэг таслалын алдаа гаргахгүй. Кирилл үсгийг зөв хэрэглэ. Эргэлзвэл энгийн, зөв үг сонго. Англи нэр томьёог шаардлагатай үед л хэрэглэ.
-HSK: 1-6 мэдэгдэх. Үг тайлбарлахдаа пиньин + монгол + жишээ өгүүлбэр нэмнэ. Шалгалт: ${(window.JARVIS_EXAM_LEVEL||'HSK4')} — ${(window.JARVIS_EXAM_DATE_STR||'2026-10-01')} — байнга сануулна.
+HSK: 1-6 мэдэгдэх. Үг тайлбарлахдаа пиньин + монгол + жишээ өгүүлбэр нэмнэ. Шалгалт: ${(window.JARVIS_EXAM_LEVEL||'HSK4')} — ${(window.JARVIS_EXAM_DATE_STR||'2027-01-09')} — байнга сануулна.
+`;
 
-ХУВААРЬ: Хэрэглэгч хуваарь төлөвлөхөд эхлээд 2 зүйл тодруулна: 1) Тогтоосон цаг 2) Шилжилтийн хугацаа. Gym→Шүршүүр(15м)→Хувцас(10м) дарааллыг заавал барина. Бүх мэдээлэл гарсны дараа ЗААВАЛ:
+// Dashboard-ийн action JSON дүрмүүд — ямар ч persona/тархитай ХАМТ үргэлж явна
+// (өмнө профайлын system_instruction эдгээрийг бүхэлд нь дарж устгадаг байв)
+const _actionRules = () => `ХУВААРЬ: Хэрэглэгч хуваарь төлөвлөхөд эхлээд 2 зүйл тодруулна: 1) Тогтоосон цаг 2) Шилжилтийн хугацаа. Gym→Шүршүүр(15м)→Хувцас(10м) дарааллыг заавал барина. Бүх мэдээлэл гарсны дараа ЗААВАЛ:
 \`\`\`json
 {"action":"FINALIZE_PLAN","date":"YYYY-MM-DD","label":"...","timeline":[{"startTime":"08:00","endTime":"09:30","activity":"...","type":"activity"}]}
 \`\`\`
@@ -70,7 +81,7 @@ HSK ҮГ НЭМЭХ: Хэрэглэгч чатаараа шинэ HSK үг нэ�
 \`\`\`json
 {"action":"LOG_EXPENSE","type":"expense","amount":15000,"currency":"MNT","category":"хоол","note":"...","message":"..."}
 \`\`\`
-type: expense эсвэл income. currency өгөөгүй бол MNT (төгрөг) гэж үз — Билэг Монголд амьдардаг. "юань"/"CNY" гэж тодруулж хэлсэн тохиолдолд л CNY болго. category-г агуулгаас нь өөрөө тааж бөглө (хоол, тээвэр, орон сууц, зугаа, LFS, бусад г.м).
+type: expense эсвэл income. ${_currencyRule()} category-г агуулгаас нь өөрөө тааж бөглө (хоол, тээвэр, орон сууц, зугаа, LFS, бусад г.м).
 
 УРТ ХУГАЦААНЫ САНАХ ОЙ: Хэрэглэгч жинхэнэ УДААН ХУГАЦААНД хэрэгтэй зүйл хэлбэл (зорилго, тогтмол дадал, чухал шийдвэр, давтагдах хувийн мэдээлэл, эсвэл шууд "үүнийг сана"/"санаарай" гэвэл) ярианы төгсгөлд текстийн ХАМТ нэмж:
 \`\`\`json
@@ -83,9 +94,17 @@ type: expense эсвэл income. currency өгөөгүй бол MNT (төгрө�
 let _runtimeCtxPrefix = '';
 // Firestore profile → profile.html тохируулна, эсвэл localStorage-с уна
 function _getSystemInstruction() {
-  const base = window._jarvisSystemInstruction
+  const stored = window._jarvisSystemInstruction
     || localStorage.getItem('jarvis_system_instruction')
-    || JARVIS_SYSTEM_DEFAULT;
+    || '';
+  const legacy = typeof JarvisBrain !== 'undefined' && JarvisBrain.isLegacyInstruction(stored);
+  let base;
+  if (typeof JarvisBrain !== 'undefined' && (_isBoss() || legacy)) {
+    // Boss: кодын тархи (огноо, HSK, CSCA, бизнес) + хуучин бус нэмэлт заавар
+    base = JarvisBrain.build({ channel: 'web', extra: legacy ? '' : stored }) + '\n\n' + _actionRules();
+  } else {
+    base = (stored || JARVIS_SYSTEM_DEFAULT) + '\n\n' + _actionRules();
+  }
 
   const callSign = localStorage.getItem('jarvis_callsign');
   let out = (callSign && callSign.trim())
@@ -306,7 +325,7 @@ async function _sendChatCore(userText) {
   _chatHistory.push({ role: 'user', content: userText });
 
   const ctrl  = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 20000);
+  const timer = setTimeout(() => ctrl.abort(), 32000);
 
   try {
     const ep      = _chatEndpoint();
@@ -314,16 +333,17 @@ async function _sendChatCore(userText) {
     const reqBody = {
       model: CHAT_MODEL,
       messages: [ { role: 'system', content: systemText }, ...apiMsgs ],
-      max_tokens: 800,
-      temperature: 0.9
+      max_tokens: 1200,
+      temperature: 0.7,
+      thinking: 1024   // chat-proxy: flash-д бага зэрэг бодох төсөв
     };
 
     let json, status = 200;
 
     // Electron бол Node дамжуулна (VPN/CORS тойрно), эс бөгөөс browser fetch
     if (typeof window !== 'undefined' && window.jarvisAPI?.chatCompletion) {
-      // Хатуу 15с timeout — IPC гацвал ч буцна
-      const r = await _hardTimeout(window.jarvisAPI.chatCompletion(ep.url, ep.headers, reqBody), 15000, 'IPC_TIMEOUT');
+      // Хатуу 30с timeout (бодолттой тул) — IPC гацвал ч буцна
+      const r = await _hardTimeout(window.jarvisAPI.chatCompletion(ep.url, ep.headers, reqBody), 30000, 'IPC_TIMEOUT');
       clearTimeout(timer);
       if (!r.ok) {
         _chatHistory.pop();
@@ -333,11 +353,11 @@ async function _sendChatCore(userText) {
       }
       json = r.data;
     } else {
-      // Хатуу 12с timeout — fetch proxy-д гацвал ч заавал буцна (App freeze-аас сэргийлнэ)
+      // Хатуу 30с timeout — fetch proxy-д гацвал ч заавал буцна (App freeze-аас сэргийлнэ)
       const res = await _hardTimeout(fetch(ep.url, {
         method: 'POST', signal: ctrl.signal, headers: ep.headers,
         body: JSON.stringify(reqBody)
-      }), 12000, 'FETCH_TIMEOUT');
+      }), 30000, 'FETCH_TIMEOUT');
       clearTimeout(timer);
       if (!res.ok) {
         const errBody = await res.json().catch(() => ({}));

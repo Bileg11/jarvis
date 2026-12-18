@@ -182,7 +182,7 @@ const USER_PROFILES = {
     coach_level:    3,
     features:       ['hsk_blitz','terminal','missions','fx'],
     hsk_target:     4,
-    exam_date:      (window.JARVIS_EXAM_DATE_STR || '2026-12-13'),
+    exam_date:      (window.JARVIS_EXAM_DATE_STR || '2027-01-09'),
   },
   marlaa: {
     role:           'marlaa',
@@ -493,6 +493,8 @@ window.DB = {
 
       if (pSnap.exists) {
         const p = pSnap.data();
+        // Boss (Билэг) бол web chat jarvis-brain.js-ийн тархийг ашиглана
+        localStorage.setItem('jarvis_is_bileg', p.username_slug === 'bileg' ? '1' : '0');
         if (p.custom_api_key && !localStorage.getItem('jarvis_chat_key')) {
           localStorage.setItem('jarvis_chat_key', p.custom_api_key);
         }

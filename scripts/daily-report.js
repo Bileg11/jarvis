@@ -19,7 +19,7 @@ const { getFirestore } = require('firebase-admin/firestore');
 const TZ   = 'Asia/Ulaanbaatar';
 const UID  = process.env.USER_UID;
 const DAY  = process.argv[2] || new Date().toLocaleDateString('sv', { timeZone: TZ });
-const EXAM = new Date('2026-12-13T14:00:00+08:00');
+const EXAM = new Date('2027-01-09T09:00:00+08:00');   // HSK4 (jarvis-brain.js-тай ижил)
 const TARGET = 240, PASS = 180;
 // HSK5 систем ажиллаж эхэлсэн өдөр. Үүнээс ӨМНӨХ хоосон өдрүүд нь
 // хичээл хийгээгүйн шинж БИШ — тэр үед хэмжих систем байгаагүй.
@@ -61,7 +61,7 @@ async function list(p) { try { const s = await db.collection(p).get(); return s.
   // ── Толгой ────────────────────────────────────────────────────
   w(`# JARVIS өдрийн тайлан — ${DAY}`);
   w('');
-  w(`HSK5 шалгалт: **2026-12-13** · үлдсэн **${daysLeft()} хоног** · зорилт **${TARGET}/300** (босго ${PASS})`);
+  w(`HSK4 шалгалт: **2027-01-09** · үлдсэн **${daysLeft()} хоног** · зорилт **${TARGET}/300** (босго ${PASS})`);
   w('');
   const tracked = Math.max(0, Math.round((new Date(DAY) - new Date(SYSTEM_START)) / 86400000)) + 1;
   w(`**Хэмжилт эхэлсэн: ${SYSTEM_START}** — өнөөдрийг оруулаад нийт **${tracked} хоног** бүртгэгдсэн.`);

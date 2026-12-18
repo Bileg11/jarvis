@@ -1,0 +1,39 @@
+name: Jarvis тархины тест
+
+# Гараар л ажиллана (Actions → "Jarvis тархины тест" → Run workflow).
+# Firestore уншихгүй: jarvis-brain.js + scripts/brain-eval.js-ийн асуултуудыг
+# Gemini руу явуулж хариуг логт хэвлэнэ. Repo нээлттэй тул лог ч нээлттэй.
+on:
+  workflow_dispatch:
+    inputs:
+      cases:
+        description: 'Асуултын дугаар (хоосон = бүгд), жишээ: 1 5 9'
+        default: ''
+      compare:
+        description: 'main дээрх хуучин тархитай харьцуулах уу (true/false)'
+        default: 'false'
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Хуучин тархи (main)
+        if: github.event.inputs.compare == 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CASES: ${{ github.event.inputs.cases }}
+        run: |
+          git show origin/main:webhook/api/telegram.js > /tmp/old-tg.js
+          BEFORE=/tmp/old-tg.js node scripts/brain-eval.js $CASES
+      - name: Шинэ тархи
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CASES: ${{ github.event.inputs.cases }}
+        run: node scripts/brain-eval.js $CASES

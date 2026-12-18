@@ -21,9 +21,12 @@
 const SKIP_MODEL = /embedding|aqa|image|tts|transcribe|live|lyria|banana|veo|imagen|deep-research|customtools|omni/;
 const FALLBACK = { pro: ['gemini-pro-latest', 'gemini-2.5-pro'], flash: ['gemini-flash-latest', 'gemini-2.5-flash'] };
 let MODEL_CACHE = null;   // бүх боломжит моделийн түүхий жагсаалт
-// Квот дууссан моделийг нэг удаа тэмдэглээд, тухайн ажиллалтын туршид
-// дахин оролдохгүй — эс бөгөөс дуудлага бүр 20+ секунд дэмий хүлээнэ.
-const EXHAUSTED = new Set();
+// Квот дууссан (429) моделийг 10 минут алгасна — эс бөгөөс дуудлага бүр
+// 20+ секунд дэмий хүлээнэ. Өмнө нь үүрд алгасдаг байсан тул халуун Vercel
+// функц минутын хязгаарт нэг хүрмэгц сайн моделиудаа бүр мөсөн орхидог байв.
+// 404 (энэ түлхүүрт байхгүй модель) бол үүрд.
+const EXHAUSTED = new Map();   // model → хэзээ хүртэл алгасах (ms)
+const isExhausted = m => { const t = EXHAUSTED.get(m); if (t === undefined) return false; if (Date.now() < t) return true; EXHAUSTED.delete(m); return false; };
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -89,15 +92,17 @@ async function tryGemini(body) {
   // · flash — бодолтыг унтрааж, бүх төсвийг хариуд нь өгнө
   // · pro   — бодолт нь чанарын гол давуу тал тул үлдээж, төсвийг нь өргөжүүлнэ
   const want = Math.max(256, body?.max_tokens ?? 800);
+  // body.thinking (0–2048): flash-д бага зэрэг бодох төсөв. Өгөөгүй бол 0 (хуучин зан төлөв).
+  const think = Math.max(0, Math.min(2048, Number(body?.thinking) || 0));
   // Бодолтыг МОДЕЛЬ тус бүрээр шийднэ — pro хүсэлт flash рүү унахад
   // бодолт асаалттай үлдэж хариу хоосон ирдэг байв.
   const payloadFor = (model) => {
     const isFlash = /flash/.test(model);
     const gen = {
       temperature: body?.temperature ?? 0.8,
-      maxOutputTokens: isFlash ? want : Math.max(4096, want * 4),
+      maxOutputTokens: isFlash ? want + think : Math.max(4096, want * 4),
     };
-    if (isFlash) gen.thinkingConfig = { thinkingBudget: 0 };
+    if (isFlash) gen.thinkingConfig = { thinkingBudget: think };
     return JSON.stringify({
       systemInstruction: sys ? { parts: [{ text: sys }] } : undefined,
       contents, generationConfig: gen,
@@ -110,13 +115,16 @@ async function tryGemini(body) {
   let last = 'тодорхойгүй';
   const trail = [];   // модель бүрийн үр дүн — оношлоход
   for (const model of models) {
-    if (EXHAUSTED.has(model)) continue;
+    if (isExhausted(model)) continue;
     if (Date.now() > DEADLINE) { last = 'цаг дууслаа: ' + last; break; }
     for (let attempt = 0; attempt < 2; attempt++) {
       if (Date.now() > DEADLINE) break;
       try {
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
-        const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payloadFor(model) });
+        // Нэг дуудлага гацвал бүх хугацааг идэхгүйн тулд дуудлага бүрт хязгаар.
+        // Бодолттой урт хариу 30 сек хүртэл үргэлжилдэг тул 28 сек.
+        const left = Math.max(3000, Math.min(28000, DEADLINE - Date.now()));
+        const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payloadFor(model), signal: AbortSignal.timeout(left) });
         const d = await r.json();
         if (r.ok) {
           const parts = d.candidates?.[0]?.content?.parts || [];
@@ -130,10 +138,16 @@ async function tryGemini(body) {
         last = `${model} → ${r.status}: ${msg.slice(0, 120)}`;
         trail.push(last);
         // 404 = энэ түлхүүрт боломжгүй модель, 429+quota = квот дууссан
-        if (r.status === 404 || (r.status === 429 && /quota/i.test(msg))) { EXHAUSTED.add(model); break; }
-        if (r.status === 503 || r.status === 429) { await sleep(900); continue; }
+        if (r.status === 404) { EXHAUSTED.set(model, Infinity); break; }
+        if (r.status === 429 && /quota/i.test(msg)) { EXHAUSTED.set(model, Date.now() + 10 * 60000); break; }
+        if (r.status === 503 || r.status === 429) { await sleep(attempt ? 2000 : 1000); continue; }
         break;     // бусад алдаанд дараагийн модель рүү
-      } catch (e) { last = `${model}: ${e.message}`; await sleep(500); }
+      } catch (e) {
+        last = `${model}: ${e.message}`; trail.push(last);
+        // Хугацаа хэтэрсэн модельд дахин 28 сек өгөхгүй — шууд дараагийн модель рүү
+        if (e.name === 'TimeoutError' || e.name === 'AbortError') break;
+        await sleep(500);
+      }
     }
   }
   return { error: last, trail };
