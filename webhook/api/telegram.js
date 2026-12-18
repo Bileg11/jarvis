@@ -40,7 +40,7 @@ const TG_CHAT    = process.env.TELEGRAM_ID;   // cron job-д ашиглана
 const UID        = process.env.USER_UID;       // cron job-д ашиглана (default)
 const GEMINI_KEY = process.env.GEMINI_API_KEY;
 const GEMINI_URL = GEMINI_KEY
-  ? `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_KEY}`
+  ? `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_KEY}`
   : null;
 
 // ── BILEG SYSTEM INSTRUCTION (динамик — HSK хоног, challenge ctx) ─
