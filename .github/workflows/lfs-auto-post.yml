@@ -104,7 +104,7 @@ jobs:
       - name: post.json үүсгэх
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-2.0-flash' }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-2.5-flash' }}
           KIND: carousel
           FACT_ID: ${{ inputs.fact }}
         run: node lfs/generate.js
@@ -181,7 +181,7 @@ jobs:
       - name: post.json үүсгэх
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-2.0-flash' }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-2.5-flash' }}
           KIND: reel
           FACT_ID: ${{ inputs.fact }}
         run: node lfs/generate.js

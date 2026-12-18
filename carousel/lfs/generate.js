@@ -29,7 +29,6 @@ const ROOT = path.resolve(__dirname, '..');
 const API_KEY = process.env.GEMINI_API_KEY;
 const MODELS = [
   process.env.GEMINI_MODEL,
-  'gemini-2.0-flash',
   'gemini-2.5-flash',
   'gemini-flash-latest',
 ].filter(Boolean);
@@ -334,11 +333,14 @@ function timeLines(lines) {
     return { who: l.who === 'B' ? 'B' : 'A', text: l.text, dur: Math.min(4.2, Math.max(1.9, 0.72 * words + 0.7)) };
   });
   const OUTRO = 3;
+  // 30 сек яг дээр нь тааруулбал бөөрөнхийлөлтөөс болж 30.0-30.1 сек гарч,
+  // Remotion (900 кадр) болон verify.js (>30) хоёр хаадаг. Тиймээс 28 сек-т багтаана.
+  const MAX_TOTAL = 28;
   let total = out.reduce((n, l) => n + l.dur, 0) + OUTRO;
-  if (total > 30) {
-    const k = (30 - OUTRO) / (total - OUTRO);
-    out.forEach((l) => { l.dur = Math.round(l.dur * k * 100) / 100; });
-    total = 30;
+  if (total > MAX_TOTAL) {
+    const k = (MAX_TOTAL - OUTRO) / (total - OUTRO);
+    out.forEach((l) => { l.dur = Math.floor(l.dur * k * 100) / 100; });
+    total = MAX_TOTAL;
   }
   if (total < 15) {
     const k = (15 - OUTRO) / (total - OUTRO);
