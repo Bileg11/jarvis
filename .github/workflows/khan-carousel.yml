@@ -83,7 +83,7 @@ jobs:
       - name: post.json үүсгэх (Gemini)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-2.0-flash' }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-2.5-flash' }}
           TOPIC: ${{ inputs.topic }}
           THEME: ${{ inputs.theme || 'khan' }}
         run: node scripts/generate.js
