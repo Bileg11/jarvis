@@ -31,20 +31,37 @@ const CASES = [
   { q: 'Өнөөдрийн 2 хичээлийн гол дүрмийг жагсаа', must: [/[\u4e00-\u9fff]/] },
 ];
 
+// BEFORE=<хуучин telegram.js зам>: хуучин prompt + хуучин тохиргоо (600 token, thinking 0)-оор
+// харьцуулах. Хуучин файлаас зөвхөн getBilegSystem()-ийг таслан авна, бусдыг ажиллуулахгүй.
+function oldSystem(file) {
+  const src = require('fs').readFileSync(file, 'utf8');
+  const iso = (src.match(/const EXAM_DATE_ISO\s*=\s*'([^']+)'/) || [])[1];
+  const lvl = (src.match(/const EXAM_LEVEL\s*=\s*'([^']+)'/) || [])[1] || 'HSK5';
+  const start = src.indexOf('function getBilegSystem()');
+  const end = src.indexOf('\n}\n', start);
+  if (!iso || start < 0 || end < 0) throw new Error('хуучин getBilegSystem олдсонгүй');
+  const fn = new Function('EXAM_DATE_ISO', 'EXAM_LEVEL', src.slice(start, end + 2) + '\nreturn getBilegSystem();');
+  return fn(iso, lvl).parts[0].text;
+}
+const BEFORE = process.env.BEFORE || '';
+const OPTS = BEFORE ? { max_tokens: 600, temperature: 0.8, thinking: 0 }
+                    : { max_tokens: 1200, temperature: 0.7, thinking: 1024 };
+
 function call(messages) {
   return new Promise((resolve) => {
     const res = {
       _s: 200, setHeader() {}, status(c) { this._s = c; return this; },
       json(d) { resolve({ status: this._s, data: d }); return this; }, end() { resolve({ status: this._s }); },
     };
-    proxy({ method: 'POST', headers: {}, body: { messages, max_tokens: 1200, temperature: 0.7, thinking: 1024 } }, res);
+    proxy({ method: 'POST', headers: {}, body: { messages, ...OPTS } }, res);
   });
 }
 
 (async () => {
   if (!process.env.GEMINI_API_KEY) { console.error('GEMINI_API_KEY байхгүй'); process.exit(1); }
   const pick = process.argv.slice(2).map(Number).filter(Boolean);
-  const sys = Brain.build({ channel: 'telegram' });
+  const sys = BEFORE ? oldSystem(BEFORE) : Brain.build({ channel: 'telegram' });
+  console.log(BEFORE ? '### ХУУЧИН тархи (main)' : `### ШИНЭ тархи ${Brain.VERSION}`);
   let pass = 0, n = 0;
   for (const [i, c] of CASES.entries()) {
     if (pick.length && !pick.includes(i + 1)) continue;

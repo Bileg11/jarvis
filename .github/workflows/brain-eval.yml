@@ -9,17 +9,34 @@ on:
       cases:
         description: 'Асуултын дугаар (хоосон = бүгд), жишээ: 1 5 9'
         default: ''
+      compare:
+        description: 'main дээрх хуучин тархитай харьцуулах уу (true/false)'
+        default: 'false'
+  # TEMP: PR #8-ийн тестэд. Merge хийхээс өмнө устгана.
+  push:
+    branches: [claude/jarvis-brain]
+    paths: ['scripts/brain-eval.js', 'jarvis-brain.js', '.github/workflows/brain-eval.yml']
 
 jobs:
   eval:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Тест
+      - name: Хуучин тархи (main)
+        if: github.event_name == 'push' || github.event.inputs.compare == 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CASES: ${{ github.event.inputs.cases }}
+        run: |
+          git show origin/main:webhook/api/telegram.js > /tmp/old-tg.js
+          BEFORE=/tmp/old-tg.js node scripts/brain-eval.js $CASES
+      - name: Шинэ тархи
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           CASES: ${{ github.event.inputs.cases }}
