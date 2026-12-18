@@ -121,8 +121,9 @@ async function tryGemini(body) {
       if (Date.now() > DEADLINE) break;
       try {
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
-        // Нэг дуудлага гацвал бүх хугацааг идэхгүйн тулд дуудлага бүрт хязгаар
-        const left = Math.max(3000, Math.min(25000, DEADLINE - Date.now()));
+        // Нэг дуудлага гацвал бүх хугацааг идэхгүйн тулд дуудлага бүрт хязгаар.
+        // Бодолттой урт хариу 30 сек хүртэл үргэлжилдэг тул 28 сек.
+        const left = Math.max(3000, Math.min(28000, DEADLINE - Date.now()));
         const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payloadFor(model), signal: AbortSignal.timeout(left) });
         const d = await r.json();
         if (r.ok) {
@@ -139,9 +140,14 @@ async function tryGemini(body) {
         // 404 = энэ түлхүүрт боломжгүй модель, 429+quota = квот дууссан
         if (r.status === 404) { EXHAUSTED.set(model, Infinity); break; }
         if (r.status === 429 && /quota/i.test(msg)) { EXHAUSTED.set(model, Date.now() + 10 * 60000); break; }
-        if (r.status === 503 || r.status === 429) { await sleep(900); continue; }
+        if (r.status === 503 || r.status === 429) { await sleep(attempt ? 2000 : 1000); continue; }
         break;     // бусад алдаанд дараагийн модель рүү
-      } catch (e) { last = `${model}: ${e.message}`; await sleep(500); }
+      } catch (e) {
+        last = `${model}: ${e.message}`; trail.push(last);
+        // Хугацаа хэтэрсэн модельд дахин 28 сек өгөхгүй — шууд дараагийн модель рүү
+        if (e.name === 'TimeoutError' || e.name === 'AbortError') break;
+        await sleep(500);
+      }
     }
   }
   return { error: last, trail };
