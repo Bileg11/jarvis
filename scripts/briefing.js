@@ -17,6 +17,8 @@ const db = getFirestore();
 // ── AI — Gemini (GitHub Models 2026-07-30-нд хаагдсан) ───────────
 const { ask } = require('./ai');
 
+const SYSTEM = `Чи бол JARVIS — Билэгийн хувийн AI туслах. Билэг: 19 настай Монгол залуу, Шанхайд амьдардаг, SHUTCM-д хятад хэл сурч байгаа. Зорилго: HSK4 болон CSCA шалгалт өгч их сургуульд орох, LFS Shanghai бизнес, тогтмол фитнесс. Монголоор 2-3 өгүүлбэр. Тодорхой тоо. Шулуун, урам зориг өгөхүйц. Нэг конкрет үйлдэл санал болго.`;
+
 async function callAI(prompt) {
   const text = await ask({ system: SYSTEM, prompt, max_tokens: 250, temperature: 0.85 });
   if (text) console.log('[Jarvis] Gemini ✓');
