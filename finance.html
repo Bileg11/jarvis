@@ -998,7 +998,7 @@ async function getAiAdvice() {
   const goalStr = goal ? `₮${goal.toLocaleString()} (одоо ${Math.min(100,Math.round(savMNT/goal*100))}%)` : 'тохируулаагүй';
 
   const prompt = `Санхүүгийн шинжилгээ хийгээд зөвлөгөө өг.
-Хэрэглэгч: Билэг, 19 настай, Монголд амьдардаг Монгол залуу (2026-06-д Шанхайгаас ирсэн).
+Хэрэглэгч: Билэг, 19 настай Монгол залуу, Шанхайд амьдардаг оюутан (юаниар зарцуулна).
 Хугацаа: ${_periodLabel()} (${from} → ${to})
 ${_dispCur} орлого: ${psymb}${incomeCNY} | ${_dispCur} зарлага: ${psymb}${expCNY} | Net: ${incomeCNY>=expCNY?'+':''}${psymb}${(incomeCNY-expCNY).toFixed(0)}
 Зарлагын ангилал: ${catStr||'байхгүй'}

@@ -6,7 +6,7 @@ rm -rf _site
 mkdir -p _site
 
 # Үндсэн web файлууд
-cp design-system.css theme.js speak.js index.html index.css jarvis-config.js app.js gemini.js firebase-config.js themes.js intel.js hsk4-bank.js style.css sw.js manifest.json icon.svg _site/ 2>/dev/null || true
+cp design-system.css theme.js speak.js index.html index.css jarvis-config.js jarvis-brain.js app.js gemini.js firebase-config.js themes.js intel.js hsk4-bank.js style.css sw.js manifest.json icon.svg _site/ 2>/dev/null || true
 
 # Шинэ бүрхүүл ба нүүр хуудас (энэ мөр дутсанаас вэб хувилбар цэсгүй болдог байв)
 cp home.html jarvis-shell.css jarvis-shell.js jarvis-daily.js _site/ 2>/dev/null || true

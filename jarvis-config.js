@@ -18,10 +18,13 @@ window.FIREBASE_CONFIG = {
   appId:             "1:59304492638:web:9da4e7ceac790d1254becf"
 };
 
-window.JARVIS_EXAM_LEVEL    = 'HSK5';
-window.JARVIS_EXAM_DATE_STR = '2026-12-13';
-window.JARVIS_EXAM_DATE     = new Date('2026-12-13T14:00:00+08:00');   // HSK5 бичгийн шалгалт 14:00
-window.JARVIS_EXAM_HSKK     = new Date('2026-12-13T16:20:00+08:00');   // HSKK ярианы шалгалт 16:20
+// HSK4 (шинэ HSK 3.0) — 2027-01-09. 12/13-ны HSK5 тохиргоо хуучирсан байв.
+// jarvis-brain.js-ийн EXAM-тай ижил байлга. (Цаг нь өдрийн тооцоонд л хэрэглэгдэнэ.)
+window.JARVIS_EXAM_LEVEL    = 'HSK4';
+window.JARVIS_EXAM_DATE_STR = '2027-01-09';
+window.JARVIS_EXAM_DATE     = new Date('2027-01-09T09:00:00+08:00');
+window.JARVIS_EXAM_HSKK     = null;                                    // HSKK товлоогүй
+window.JARVIS_CSCA_DATE     = new Date('2027-01-23T14:00:00+08:00');   // CSCA: 专业中文 14:00, математик 17:00
 window.JARVIS_EXAM_TARGET   = 240;                                     // 300-аас зорилтот оноо
 window.JARVIS_EXAM_LABEL    = window.JARVIS_EXAM_LEVEL + ' — ' + window.JARVIS_EXAM_DATE_STR;
 

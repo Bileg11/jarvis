@@ -89,15 +89,17 @@ async function tryGemini(body) {
   // · flash — бодолтыг унтрааж, бүх төсвийг хариуд нь өгнө
   // · pro   — бодолт нь чанарын гол давуу тал тул үлдээж, төсвийг нь өргөжүүлнэ
   const want = Math.max(256, body?.max_tokens ?? 800);
+  // body.thinking (0–2048): flash-д бага зэрэг бодох төсөв. Өгөөгүй бол 0 (хуучин зан төлөв).
+  const think = Math.max(0, Math.min(2048, Number(body?.thinking) || 0));
   // Бодолтыг МОДЕЛЬ тус бүрээр шийднэ — pro хүсэлт flash рүү унахад
   // бодолт асаалттай үлдэж хариу хоосон ирдэг байв.
   const payloadFor = (model) => {
     const isFlash = /flash/.test(model);
     const gen = {
       temperature: body?.temperature ?? 0.8,
-      maxOutputTokens: isFlash ? want : Math.max(4096, want * 4),
+      maxOutputTokens: isFlash ? want + think : Math.max(4096, want * 4),
     };
-    if (isFlash) gen.thinkingConfig = { thinkingBudget: 0 };
+    if (isFlash) gen.thinkingConfig = { thinkingBudget: think };
     return JSON.stringify({
       systemInstruction: sys ? { parts: [{ text: sys }] } : undefined,
       contents, generationConfig: gen,

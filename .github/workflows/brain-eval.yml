@@ -1,0 +1,26 @@
+name: Jarvis тархины тест
+
+# Гараар л ажиллана (Actions → "Jarvis тархины тест" → Run workflow).
+# Firestore уншихгүй: jarvis-brain.js + scripts/brain-eval.js-ийн асуултуудыг
+# Gemini руу явуулж хариуг логт хэвлэнэ. Repo нээлттэй тул лог ч нээлттэй.
+on:
+  workflow_dispatch:
+    inputs:
+      cases:
+        description: 'Асуултын дугаар (хоосон = бүгд), жишээ: 1 5 9'
+        default: ''
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Тест
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CASES: ${{ github.event.inputs.cases }}
+        run: node scripts/brain-eval.js $CASES
