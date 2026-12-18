@@ -122,10 +122,16 @@ LFS: ${lfs.val}/${lfs.max} хэрэглэгч | HSK4: ${hanziM.val}/300 үг | W
   console.log('[Jarvis] Firestore ✓');
 
   // ── TELEGRAM ─────────────────────────────────────────────────
-  const token  = process.env.TELEGRAM_TOKEN;
-  const chatId = process.env.TELEGRAM_CHAT_ID;
+  // Workflow (jarvis.yml) нь TELEGRAM_BOT_TOKEN_JARVIS / TELEGRAM_ID гэж дамжуулдаг.
+  // Хуучин нэрийг (TELEGRAM_TOKEN / TELEGRAM_CHAT_ID) нөөц болгон үлдээв.
+  const token  = process.env.TELEGRAM_BOT_TOKEN_JARVIS || process.env.TELEGRAM_TOKEN;
+  const chatId = process.env.TELEGRAM_ID || process.env.TELEGRAM_CHAT_ID;
 
-  if (token && chatId && token !== 'PASTE_HERE') {
+  if (!token || !chatId || token === 'PASTE_HERE') {
+    console.error('[Jarvis] Telegram тохиргоогүй: TELEGRAM_BOT_TOKEN_JARVIS / TELEGRAM_ID secret алга');
+    process.exit(1);
+  }
+  {
     const icons = { 'Өглөө':'🌅', 'Өдөр':'☀️', 'Орой':'🌙' };
     const label = aiMsg ? '' : ' _(fallback)_';
     const text  = `${icons[timeLabel]} <b>JARVIS</b> · ${timeLabel}${label}\n\n${message}\n\n<i>Score: ${score}/100</i>`;
@@ -136,7 +142,7 @@ LFS: ${lfs.val}/${lfs.max} хэрэглэгч | HSK4: ${hanziM.val}/300 үг | W
     });
     const data = await res.json();
     if (data.ok) console.log('[Jarvis] Telegram ✓');
-    else         console.error('[Jarvis] Telegram алдаа:', data.description);
+    else { console.error('[Jarvis] Telegram алдаа:', data.description); process.exit(1); }
   }
 }
 
